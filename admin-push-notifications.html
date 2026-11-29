@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1424">
+<title>مركز إشعارات الطلاب | د. يوسف نافع</title>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#091426;--panel:#111f35;--line:rgba(148,180,220,.16);--text:#edf4ff;--muted:#9eb0c8;--gold:#f0ce86;--blue:#76b9ff;--green:#55d6a5;--red:#ff7b86;--shadow:0 20px 55px rgba(0,0,0,.24)}
+*{box-sizing:border-box;font-family:Alexandria,sans-serif}body{margin:0;min-height:100vh;padding:clamp(12px,3vw,30px);color:var(--text);background:radial-gradient(ellipse at 8% 0%,rgba(59,130,246,.15),transparent 34%),linear-gradient(145deg,#081426,#0e1c31)}
+.wrap{max-width:1320px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:20px}.brand{display:flex;align-items:center;gap:12px}.brand-icon{display:grid;place-items:center;width:48px;height:48px;border:1px solid rgba(240,206,134,.25);border-radius:15px;background:rgba(240,206,134,.08);font-size:23px}.brand h1{font-size:clamp(18px,3vw,25px);margin:0;font-weight:900}.brand p{margin:5px 0 0;color:var(--muted);font-size:11px}.top-actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid var(--line);border-radius:11px;padding:10px 14px;background:rgba(255,255,255,.045);color:var(--text);font-size:11px;font-weight:800;cursor:pointer;text-decoration:none}.btn:hover{border-color:rgba(118,185,255,.5);background:rgba(118,185,255,.08)}.btn.primary{background:linear-gradient(135deg,#d7b875,#f1d99f);color:#172033;border:0}.btn:disabled{opacity:.55;cursor:wait}
+.hero{padding:22px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(120deg,rgba(28,57,91,.72),rgba(15,32,53,.88));box-shadow:var(--shadow);margin-bottom:16px}.hero strong{display:block;font-size:15px;margin-bottom:7px}.hero p{font-size:11px;line-height:2;color:#b7c7dc;margin:0}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}.stat,.panel{border:1px solid var(--line);border-radius:17px;background:rgba(17,31,53,.88);box-shadow:var(--shadow)}.stat{padding:17px}.stat span{display:block;color:var(--muted);font-size:10px}.stat b{display:block;margin-top:8px;font-size:25px;font-weight:900}.stat:nth-child(2) b{color:var(--green)}.stat:nth-child(3) b{color:var(--gold)}.stat:nth-child(4) b{color:var(--blue)}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr);gap:16px;align-items:start}.panel{padding:19px;min-width:0}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:15px}.panel h2{font-size:15px;margin:0;font-weight:900}.hint{color:var(--muted);font-size:10px;line-height:1.9;margin:7px 0 0}.filters{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0}.field,select,textarea{width:100%;background:#0a1729;border:1px solid #2a3d58;border-radius:10px;padding:11px 12px;color:var(--text);font-size:11px;outline:none}.field:focus,select:focus,textarea:focus{border-color:#6eaeed;box-shadow:0 0 0 3px rgba(110,174,237,.1)}.filters .field{flex:1;min-width:150px}.filters select{width:auto;min-width:145px}.student-list{max-height:560px;overflow:auto;border:1px solid var(--line);border-radius:12px}.student-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:12px 13px;border-bottom:1px solid rgba(148,180,220,.09)}.student-row:last-child{border-bottom:0}.student-name{font-size:11px;font-weight:800}.student-meta{font-size:9px;color:var(--muted);margin-top:5px;line-height:1.8}.state{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border-radius:99px;font-size:9px;font-weight:800;white-space:nowrap}.state.on{background:rgba(85,214,165,.1);color:#72e5b6;border:1px solid rgba(85,214,165,.2)}.state.off{background:rgba(240,206,134,.09);color:#e7c77e;border:1px solid rgba(240,206,134,.2)}.device-count{font-size:9px;color:var(--muted);text-align:left;margin-top:6px}.empty{padding:25px;text-align:center;color:var(--muted);font-size:11px}
+form{display:grid;gap:12px}label{display:grid;gap:7px;color:#c5d3e6;font-size:10px;font-weight:700}textarea{min-height:120px;resize:vertical;line-height:1.9}.target-options{display:grid;gap:7px}.target-option{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#0c192b;font-size:10px;cursor:pointer}.target-option input{accent-color:#d7b875}.hidden{display:none!important}.picker{max-height:190px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:7px;display:grid;gap:4px}.picker label{display:flex;align-items:center;gap:8px;padding:6px;font-size:10px;font-weight:500}.picker input{accent-color:#d7b875}.picker-tools{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:7px 0}.picker-tools button{background:none;border:0;color:var(--blue);font-size:10px;cursor:pointer}.status{display:none;padding:11px 13px;border-radius:10px;font-size:10px;line-height:1.9;margin-top:10px}.status.show{display:block}.status.ok{background:rgba(85,214,165,.09);border:1px solid rgba(85,214,165,.22);color:#9ae8c7}.status.err{background:rgba(255,123,134,.08);border:1px solid rgba(255,123,134,.22);color:#ffabb2}.status.info{background:rgba(118,185,255,.08);border:1px solid rgba(118,185,255,.2);color:#b7d9ff}.footnote{margin-top:12px;color:#8295ad;font-size:9px;line-height:1.9}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){body{padding:11px}.hero,.panel{padding:14px}.stats{gap:8px}.stat{padding:12px}.stat b{font-size:21px}.student-row{grid-template-columns:1fr}.device-count{text-align:right}.top-actions{width:100%}.top-actions .btn{flex:1;text-align:center}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+ <div class="brand"><span class="brand-icon">🔔</span><div><h1>مركز إشعارات الطلاب</h1><p>إدارة اشتراكات الأجهزة وإرسال تنبيهات المنصة</p></div></div>
+ <div class="top-actions"><a class="btn" href="admin.html">← العودة للأدمن</a><button class="btn" id="refreshBtn" type="button">↻ تحديث البيانات</button></div>
+</header>
+<section class="hero"><strong>تواصل مع الطلاب حتى عندما لا تكون المنصة مفتوحة</strong><p>تعرض هذه الصفحة الأجهزة التي أكملت التسجيل الفعلي في خدمة الإشعارات، وتتيح إرسال إشعار داخل المنصة يصل كتنبيه Push للأجهزة المسجلة. لا نعرض مفاتيح الاشتراك أو بيانات الاتصال الحساسة في لوحة الأدمن.</p></section>
+<section class="stats">
+ <div class="stat"><span>الطلاب النشطون</span><b id="statStudents">—</b></div>
+ <div class="stat"><span>طلاب لديهم جهاز مسجل</span><b id="statSubscribed">—</b></div>
+ <div class="stat"><span>لا يوجد جهاز مسجل</span><b id="statUnregistered">—</b></div>
+ <div class="stat"><span>إجمالي الأجهزة المسجلة</span><b id="statDevices">—</b></div>
+</section>
+<main class="grid">
+<section class="panel">
+ <div class="panel-head"><div><h2>حالة إشعارات الطلاب</h2><p class="hint">الحالة مبنية على وجود اشتراك Push محفوظ وفعّال في قاعدة البيانات.</p></div><span class="state on" id="checkedAt">● جاهز للتحديث</span></div>
+ <div class="filters"><input class="field" id="searchInput" type="search" placeholder="ابحث باسم الطالب أو رقم الهاتف"><select id="statusFilter"><option value="all">كل الحالات</option><option value="subscribed">لديه جهاز مسجل</option><option value="not_registered">لا يوجد جهاز مسجل</option></select><select id="classFilter"><option value="all">كل الصفوف</option><option value="first_science">أولى ثانوي</option><option value="third_biology">ثالثة ثانوي – أحياء</option><option value="third_geology">ثالثة ثانوي – جيولوجيا</option></select></div>
+ <div class="student-list" id="studentList"><div class="empty">جاري تحميل البيانات…</div></div>
+ <p class="footnote">ملاحظة: «لا يوجد جهاز مسجل» تعني أنه لا يوجد اشتراك محفوظ حاليًا؛ ولا يمكن الجزم من الخادم وحده هل الطالب رفض الإذن أم لم يطلبه من الأساس. كما قد يتأخر اكتشاف إلغاء الإذن من إعدادات الجهاز إلى أن يحاول المتصفح تجديد الاشتراك أو يفشل الإرسال.</p>
+</section>
+<section class="panel">
+ <div class="panel-head"><div><h2>إرسال إشعار جديد</h2><p class="hint">سيُنشأ إشعار داخل حساب كل طالب مستهدف، ويُرسل Push تلقائيًا للأجهزة المسجلة.</p></div></div>
+ <form id="sendForm">
+  <label>عنوان الإشعار<input id="noticeTitle" class="field" maxlength="120" required placeholder="مثال: محاضرة جديدة متاحة"></label>
+  <label>نص الإشعار<textarea id="noticeMessage" required maxlength="500" placeholder="اكتب رسالة واضحة ومختصرة للطلاب…"></textarea></label>
+  <label>الفئة المستهدفة</label>
+  <div class="target-options">
+   <label class="target-option"><input type="radio" name="target" value="all" checked> جميع الطلاب النشطين</label>
+   <label class="target-option"><input type="radio" name="target" value="class"> صف دراسي محدد</label>
+   <label class="target-option"><input type="radio" name="target" value="selected"> طلاب محددون</label>
+  </div>
+  <div id="classTarget" class="hidden"><label>الصف الدراسي<select id="sendClass" class="field"><option value="first_science">أولى ثانوي – علوم متكاملة</option><option value="third_biology">ثالثة ثانوي – أحياء</option><option value="third_geology">ثالثة ثانوي – جيولوجيا</option></select></label></div>
+  <div id="selectedTarget" class="hidden"><div class="picker-tools"><span class="hint" id="selectedCount">لم يتم تحديد طلاب</span><div><button type="button" id="selectAll">تحديد الكل</button><button type="button" id="clearAll">إلغاء</button></div></div><div class="picker" id="studentPicker"></div></div>
+  <button class="btn primary" id="sendBtn" type="submit">إرسال الإشعار الآن ←</button>
+ </form>
+ <div class="status" id="pageStatus" role="status" aria-live="polite"></div>
+ <p class="footnote">الإرسال متاح للطلاب النشطين فقط، ويُستبعد الحساب غير المفعل أو المؤرشف أو حسابات الإدارة. الحد الأقصى 500 طالب في عملية الإرسال الواحدة.</p>
+</section>
+</main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+const SUPABASE_URL="https://nhdowqzecpwmkunczodl.supabase.co";
+const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5oZG93cXplY3B3bWt1bmN6b2RsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA2MDAyNTUsImV4cCI6MjA5NjE3NjI1NX0.Tdfx0e610t059HG1QZVtsqO_UIppi8Axd02fU6jqqTo";
+const client=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id);
+let students=[],access=null,busy=false;
+const CLASS_NAMES={first_science:"أولى ثانوي – علوم متكاملة",third_biology:"ثالثة ثانوي – أحياء",third_geology:"ثالثة ثانوي – جيولوجيا"};
+function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));}
+function dateLabel(value){if(!value)return"—";const date=new Date(value);return Number.isNaN(date.getTime())?"—":new Intl.DateTimeFormat("ar-EG",{dateStyle:"medium",timeStyle:"short"}).format(date);}
+function showStatus(message,type="info"){const box=$("pageStatus");box.textContent=message;box.className="status show "+type;}
+function clearStatus(){const box=$("pageStatus");box.textContent="";box.className="status";}
+async function authorize(){
+ const {data:{user},error}=await client.auth.getUser();
+ if(error||!user?.email){location.replace("login.html");return false;}
+ const phone=user.email.split("@")[0];
+ const {data:profile,error:profileError}=await client.from("students").select("role,activated").eq("phone",phone).maybeSingle();
+ if(profileError||String(profile?.role||"").trim().toLowerCase()!=="admin"){location.replace("dashboard.html");return false;}
+ const {data:result,error:accessError}=await client.rpc("admin_get_my_access");
+ if(accessError||!result?.success){location.replace("login.html");return false;}
+ access=result;
+ if(result.is_owner!==true&&result.permissions?.students!==true){document.body.innerHTML='<main style="max-width:600px;margin:12vh auto;padding:28px;text-align:center;color:#fff;font-family:Arial"><h2>لا تملك صلاحية الوصول</h2><p>تواصل مع مالك المنصة إذا كنت تحتاج إلى هذه الصلاحية.</p><a href="admin.html" style="color:#9bcaff">العودة للأدمن</a></main>';return false;}
+ return true;
+}
+async function api(body){
+ const {data,error}=await client.functions.invoke("admin-push-center",{body});
+ if(error){let detail="تعذر الاتصال بخدمة الإشعارات.";try{const context=error.context;if(context?.json){const payload=await context.json();detail=payload.message||detail;}}catch{}throw new Error(detail);}
+ if(!data?.success)throw new Error(data?.message||"لم تكتمل العملية.");
+ return data;
+}
+function renderStats(summary={}){$("statStudents").textContent=summary.active_students??0;$("statSubscribed").textContent=summary.subscribed_students??0;$("statUnregistered").textContent=summary.not_registered_students??0;$("statDevices").textContent=summary.registered_devices??0;}
+function filteredStudents(){
+ const term=$("searchInput").value.trim().toLowerCase(),status=$("statusFilter").value,group=$("classFilter").value;
+ return students.filter(s=>(!term||String(s.full_name+" "+s.phone).toLowerCase().includes(term))&&(status==="all"||s.push_status===status)&&(group==="all"||s.class_group===group));
+}
+function renderStudents(){
+ const list=$("studentList"),rows=filteredStudents();
+ if(!rows.length){list.innerHTML='<div class="empty">لا توجد نتائج مطابقة.</div>';return;}
+ list.innerHTML=rows.map(s=>'<article class="student-row"><div><div class="student-name">'+escapeHtml(s.full_name)+'</div><div class="student-meta">'+escapeHtml(s.phone)+' · '+escapeHtml(CLASS_NAMES[s.class_group]||"صف غير محدد")+(s.device_labels?.length?"<br>الأجهزة: "+escapeHtml(s.device_labels.join("، ")):"")+(s.last_registered_at?"<br>آخر تسجيل: "+escapeHtml(dateLabel(s.last_registered_at)):"")+'</div></div><div><span class="state '+(s.device_count?"on":"off")+'">'+(s.device_count?"● إشعارات مسجلة":"○ لا يوجد اشتراك")+'</span><div class="device-count">'+s.device_count+' جهاز</div></div></article>').join("");
+}
+function renderPicker(){
+ const list=$("studentPicker");
+ list.innerHTML=students.map(s=>'<label><input type="checkbox" value="'+Number(s.id)+'" class="student-check"> '+escapeHtml(s.full_name)+' <span style="color:#8094ad">('+escapeHtml(s.phone)+')</span></label>').join("");
+ list.addEventListener("change",updateSelectedCount);
+ updateSelectedCount();
+}
+function updateSelectedCount(){$("selectedCount").textContent=document.querySelectorAll(".student-check:checked").length+" طالب محدد";}
+async function loadData(){
+ if(busy)return;busy=true;$("refreshBtn").disabled=true;
+ try{const result=await api({action:"list"});students=result.students||[];renderStats(result.summary);renderStudents();renderPicker();$("checkedAt").textContent="آخر تحديث: "+dateLabel(result.checked_at);}
+ catch(error){showStatus(error.message,"err");$("studentList").innerHTML='<div class="empty">تعذر تحميل البيانات. '+escapeHtml(error.message)+'</div>';}
+ finally{busy=false;$("refreshBtn").disabled=false;}
+}
+document.querySelectorAll('input[name="target"]').forEach(r=>r.addEventListener("change",()=>{
+ const target=document.querySelector('input[name="target"]:checked').value;
+ $("classTarget").classList.toggle("hidden",target!=="class");
+ $("selectedTarget").classList.toggle("hidden",target!=="selected");
+}));
+$("searchInput").addEventListener("input",renderStudents);
+$("statusFilter").addEventListener("change",renderStudents);
+$("classFilter").addEventListener("change",renderStudents);
+$("refreshBtn").addEventListener("click",loadData);
+$("selectAll").addEventListener("click",()=>{document.querySelectorAll(".student-check").forEach(x=>x.checked=true);updateSelectedCount();});
+$("clearAll").addEventListener("click",()=>{document.querySelectorAll(".student-check").forEach(x=>x.checked=false);updateSelectedCount();});
+$("sendForm").addEventListener("submit",async event=>{
+ event.preventDefault();if(busy)return;clearStatus();
+ const target=document.querySelector('input[name="target"]:checked').value;
+ const payload={action:"send",target,title:$("noticeTitle").value.trim(),message:$("noticeMessage").value.trim()};
+ if(target==="class")payload.class_group=$("sendClass").value;
+ if(target==="selected")payload.student_ids=[...document.querySelectorAll(".student-check:checked")].map(x=>Number(x.value));
+ if(!payload.title||!payload.message){showStatus("اكتب عنوان الإشعار ونصه أولًا.","err");return;}
+ const count=target==="all"?students.length:target==="class"?students.filter(s=>s.class_group===payload.class_group).length:payload.student_ids.length;
+ if(!count){showStatus("حدد طلابًا نشطين قبل الإرسال.","err");return;}
+ if(!confirm("تأكيد إنشاء إشعار لـ "+count+" طالب؟ سيتم استبعاد أي حساب غير نشط تلقائيًا."))return;
+ busy=true;$("sendBtn").disabled=true;$("sendBtn").textContent="جاري الإرسال…";
+ try{
+  const result=await api(payload);
+  showStatus("تم إنشاء الإشعار بنجاح لـ "+result.recipients+" طالب. عدد الأجهزة المسجلة ضمن المستهدفين: "+(result.registered_devices??"غير متاح")+". "+result.message,"ok");
+  $("noticeTitle").value="";$("noticeMessage").value="";
+  await loadData();
+ }catch(error){showStatus(error.message,"err");}
+ finally{busy=false;$("sendBtn").disabled=false;$("sendBtn").textContent="إرسال الإشعار الآن ←";}
+});
+(async()=>{if(await authorize())await loadData();})();
+</script>
+</body>
+</html>
