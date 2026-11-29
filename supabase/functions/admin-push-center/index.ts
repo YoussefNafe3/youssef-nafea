@@ -169,7 +169,7 @@ Deno.serve(async (req: Request) => {
   }
 
   const { data: recipients, error: recipientsError } = await query
-    .order("id", { ascending: true }).limit(MAX_RECIPIENTS);
+    .order("id", { ascending: true }).limit(MAX_RECIPIENTS + 1);
   if (recipientsError) {
     console.error("Admin push recipient lookup failed", recipientsError.message);
     return json({ success: false, message: "تعذر تحديد الطلاب المستهدفين." }, 500);
