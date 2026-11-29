@@ -230,6 +230,13 @@ button:focus-visible,.menu a:focus-visible{outline:3px solid rgba(244,215,126,.8
 .assignment-admin-toggle{flex:0 0 auto;border:1px solid rgba(148,163,184,.25);border-radius:10px;padding:9px 12px;background:rgba(148,163,184,.08);color:#e2e8f0;font:inherit;font-size:11px;cursor:pointer;transition:all .2s}
 .assignment-admin-toggle:hover{background:rgba(96,165,250,.14);border-color:#60a5fa}
 .assignment-admin-toggle:disabled{opacity:.5;cursor:wait}
+.assignment-admin-actions{display:flex;flex-wrap:wrap;gap:7px;flex:0 0 auto}
+.assignment-admin-action{border:1px solid rgba(148,163,184,.25);border-radius:9px;padding:8px 11px;background:rgba(148,163,184,.08);color:#e2e8f0;font:inherit;font-size:11px;cursor:pointer}
+.assignment-admin-action.edit{border-color:rgba(96,165,250,.35);background:rgba(37,99,235,.13);color:#bfdbfe}
+.assignment-admin-action.delete{border-color:rgba(248,113,113,.3);background:rgba(127,29,29,.22);color:#fecaca}
+.assignment-admin-action:disabled{opacity:.5;cursor:wait}
+@media(max-width:640px){.assignment-admin-actions{width:100%}.assignment-admin-action{flex:1}}
+
 @media(max-width:640px){.assignment-admin-row{flex-direction:column;gap:12px;padding:13px}.assignment-admin-toggle{width:100%}.assignment-admin-form{gap:12px}}
 body{visibility:hidden}\n
 .stat-link{display:block;color:inherit;text-decoration:none;cursor:pointer}.stat-link:focus-visible{outline:3px solid rgba(244,215,126,.85);outline-offset:3px}
@@ -538,7 +545,7 @@ body{min-width:320px}
   <div class="sm-status" id="smModalStatus" role="status"></div>
  </div>
 </div>
-<section class="student-manager owner-admin-management" id="ownerAdminManagement" hidden><div class="student-manager-head"><div><h3>🛡️ التحكم في الأدمنز والصلاحيات</h3><p>تحكم في الأقسام التي يستطيع كل أدمن إدارتها. حساب المالك الأساسي محمي ولا يمكن تعديل صلاحياته من هنا.</p></div><button class="sm-btn" id="ownerAdminsRefresh">↻ تحديث القائمة</button></div><div id="ownerAdminsStatus" class="sm-status" role="status">تحميل حسابات الإدارة...</div><div id="ownerAdminsList" class="owner-admin-list"></div></section><div class="section" id="assignmentsAdminSection" style="margin-bottom:20px"><h3>🗂️ إدارة التكليفات</h3><p style="color:#94a3b8;font-size:12px;line-height:1.9;margin-top:6px">أنشئ تسميعًا أو واجبًا أو أي مهمة، وحدد الصف وأيام المجموعة والتاريخ. التكليفات محفوظة على قاعدة البيانات.</p><form id="assignmentAdminForm" class="assignment-admin-form"><label>عنوان التكليف <span style="color:#94a3b8;font-weight:400">(اختياري)</span><input id="assignmentTitleInput" maxlength="180" placeholder="يمكنك تركه فارغًا"></label><label>نوع التكليف<select id="assignmentTypeInput"><option value="recitation">تسميع</option><option value="homework">واجب منزلي</option><option value="homework_recitation">واجب وتسميع</option><option value="worksheet">ورقة عمل</option><option value="other">تكليف آخر</option></select></label><label>الصف المستهدف<select id="assignmentClassInput"><option value="all">كل الصفوف</option><option value="first_science">أولى ثانوي – علوم متكاملة</option><option value="third_biology">تالتة ثانوي – أحياء</option><option value="third_geology">تالتة ثانوي – جيولوجيا</option></select></label><label>تاريخ التكليف<input id="assignmentDateInput" type="date" required></label><div class="wide" style="padding:12px;border:1px solid #334155;border-radius:12px;background:#ffffff05"><strong style="font-size:12px">📅 تحديد المجموعة تلقائيًا من التاريخ</strong><p style="color:#94a3b8;font-size:11px;line-height:1.9;margin:5px 0 0">اختار تاريخ يوم واحد فقط. السبت أو الأحد أو الإثنين = مجموعة الأيام الثلاثة الأولى. الثلاثاء أو الأربعاء أو الخميس = مجموعة الأيام الثلاثة الثانية. الطالب سيشاهد التكليف في تاريخ يومه المختار داخل المجموعة.</p></div><label class="wide">وصف التكليف<textarea id="assignmentDescriptionInput" placeholder="تعليمات إضافية للطالب"></textarea></label><label class="wide">المهام المطلوبة (كل مهمة في سطر منفصل)<textarea id="assignmentItemsInput" placeholder="حفظ التعريفات&#10;حل أسئلة الكتاب&#10;مراجعة الملخص"></textarea></label><div class="wide"><button type="submit" class="assignment-admin-btn" id="saveAssignmentBtn">＋ إنشاء التكليف</button> <span id="assignmentAdminStatus" role="status" style="font-size:12px;color:#94a3b8"></span></div></form><div id="assignmentAdminList" class="assignment-admin-list"></div></div>
+<section class="student-manager owner-admin-management" id="ownerAdminManagement" hidden><div class="student-manager-head"><div><h3>🛡️ التحكم في الأدمنز والصلاحيات</h3><p>تحكم في الأقسام التي يستطيع كل أدمن إدارتها. حساب المالك الأساسي محمي ولا يمكن تعديل صلاحياته من هنا.</p></div><button class="sm-btn" id="ownerAdminsRefresh">↻ تحديث القائمة</button></div><div id="ownerAdminsStatus" class="sm-status" role="status">تحميل حسابات الإدارة...</div><div id="ownerAdminsList" class="owner-admin-list"></div></section><div class="section" id="assignmentsAdminSection" style="margin-bottom:20px"><h3>🗂️ إدارة التكليفات</h3><p style="color:#94a3b8;font-size:12px;line-height:1.9;margin-top:6px">أنشئ تسميعًا أو واجبًا أو أي مهمة، وحدد الصف وأيام المجموعة والتاريخ. التكليفات محفوظة على قاعدة البيانات.</p><form id="assignmentAdminForm" class="assignment-admin-form"><label>عنوان التكليف <span style="color:#94a3b8;font-weight:400">(اختياري)</span><input id="assignmentTitleInput" maxlength="180" placeholder="يمكنك تركه فارغًا"></label><label>نوع التكليف<select id="assignmentTypeInput"><option value="recitation">تسميع</option><option value="homework">واجب منزلي</option><option value="homework_recitation">واجب وتسميع</option><option value="worksheet">ورقة عمل</option><option value="other">تكليف آخر</option></select></label><label>الصف المستهدف<select id="assignmentClassInput"><option value="all">كل الصفوف</option><option value="first_science">أولى ثانوي – علوم متكاملة</option><option value="third_biology">تالتة ثانوي – أحياء</option><option value="third_geology">تالتة ثانوي – جيولوجيا</option></select></label><label>تاريخ التكليف<input id="assignmentDateInput" type="date" required></label><div class="wide" style="padding:12px;border:1px solid #334155;border-radius:12px;background:#ffffff05"><strong style="font-size:12px">📅 تحديد المجموعة تلقائيًا من التاريخ</strong><p style="color:#94a3b8;font-size:11px;line-height:1.9;margin:5px 0 0">اختار تاريخ يوم واحد فقط. السبت أو الأحد أو الإثنين = مجموعة الأيام الثلاثة الأولى. الثلاثاء أو الأربعاء أو الخميس = مجموعة الأيام الثلاثة الثانية. الطالب سيشاهد التكليف في تاريخ يومه المختار داخل المجموعة.</p></div><label class="wide">وصف التكليف<textarea id="assignmentDescriptionInput" placeholder="تعليمات إضافية للطالب"></textarea></label><label class="wide">المهام المطلوبة (كل مهمة في سطر منفصل)<textarea id="assignmentItemsInput" placeholder="حفظ التعريفات&#10;حل أسئلة الكتاب&#10;مراجعة الملخص"></textarea></label><div class="wide"><button type="submit" class="assignment-admin-btn" id="saveAssignmentBtn">＋ إنشاء التكليف</button> <button type="button" class="assignment-admin-btn" id="cancelAssignmentEditBtn" hidden style="background:#334155;color:#e2e8f0">إلغاء التعديل</button> <span id="assignmentAdminStatus" role="status" style="font-size:12px;color:#94a3b8"></span></div></form><div id="assignmentAdminList" class="assignment-admin-list"></div></div>
 
 
 </div>
@@ -668,6 +675,8 @@ window.adminAccessReady=verifyAdminAccess().then(authorized=>{
   const status=document.getElementById('assignmentAdminStatus');
   const list=document.getElementById('assignmentAdminList');
   const saveButton=document.getElementById('saveAssignmentBtn');
+  const cancelEditButton=document.getElementById('cancelAssignmentEditBtn');
+  let editingAssignmentId=null;
   const $=id=>document.getElementById(id);
   const dayNames={saturday:'السبت',sunday:'الأحد',monday:'الإثنين',tuesday:'الثلاثاء',wednesday:'الأربعاء',thursday:'الخميس'};
   const typeNames={recitation:'تسميع',homework:'واجب منزلي',homework_recitation:'واجب وتسميع',worksheet:'ورقة عمل',other:'تكليف'};
@@ -709,9 +718,46 @@ window.adminAccessReady=verifyAdminAccess().then(authorized=>{
         (item.title?'<strong class="assignment-admin-title">'+escapeHtml(item.title)+'</strong>':'')+
         (item.description?'<p class="assignment-admin-description">'+escapeHtml(item.description)+'</p>':'')+
         '<small>'+escapeHtml(item.class_group==='all'?'كل الصفوف':item.class_group)+' · '+escapeHtml(days.map(day=>dayNames[day]||day).join('، '))+' · '+tasks.length+' مهام</small></div>'+
-        '<button type="button" class="assignment-admin-toggle" data-id="'+escapeHtml(item.id)+'" data-active="'+String(item.is_active)+'">'+(item.is_active?'إخفاء التكليف':'إعادة التفعيل')+'</button></div>';
+        '<div class="assignment-admin-actions">'+
+        '<button type="button" class="assignment-admin-action edit" data-action="edit" data-id="'+escapeHtml(item.id)+'">✏️ تعديل</button>'+
+        '<button type="button" class="assignment-admin-toggle" data-action="toggle" data-id="'+escapeHtml(item.id)+'" data-active="'+String(item.is_active)+'">'+(item.is_active?'إخفاء التكليف':'إعادة التفعيل')+'</button>'+
+        '<button type="button" class="assignment-admin-action delete" data-action="delete" data-id="'+escapeHtml(item.id)+'">🗑️ حذف</button></div></div>';
     }).join('')||'<small style="color:#94a3b8">لا توجد تكليفات بعد.</small>';
     return true;
+  }
+  function resetAssignmentForm(){
+    editingAssignmentId=null;
+    window.currentEditingAssignmentActive=null;
+    form.reset();
+    $('assignmentDateInput').value=cairoToday();
+    saveButton.textContent='＋ إنشاء التكليف';
+    cancelEditButton.hidden=true;
+    status.textContent='';
+  }
+  cancelEditButton.addEventListener('click',resetAssignmentForm);
+  function taskToText(task){
+    if(typeof task==='string')return task;
+    if(task&&typeof task==='object')return String(task.text??task.title??'');
+    return '';
+  }
+  async function beginEdit(id){
+    const {data:item,error}=await client.from('assignments')
+      .select('id,title,description,task_type,class_group,assignment_date,group_days,items,is_active')
+      .eq('id',id).single();
+    if(error||!item)throw error||new Error('لم يتم العثور على التكليف.');
+    editingAssignmentId=item.id;
+    window.currentEditingAssignmentActive=item.is_active===true;
+    $('assignmentTitleInput').value=item.title||'';
+    $('assignmentTypeInput').value=item.task_type||'homework';
+    $('assignmentClassInput').value=item.class_group||'all';
+    $('assignmentDateInput').value=item.assignment_date||cairoToday();
+    $('assignmentDescriptionInput').value=item.description||'';
+    $('assignmentItemsInput').value=(Array.isArray(item.items)?item.items:[]).map(taskToText).filter(Boolean).join('\\n');
+    saveButton.textContent='💾 حفظ تعديلات التكليف';
+    cancelEditButton.hidden=false;
+    status.textContent='أنت تعدّل تكليفًا موجودًا. حفظ التعديلات لن يحذف سجلات إنجاز الطلاب.';
+    form.scrollIntoView({behavior:'smooth',block:'center'});
+    $('assignmentTitleInput').focus({preventScroll:true});
   }
   form.addEventListener('submit',async event=>{
     event.preventDefault();
@@ -756,26 +802,31 @@ window.adminAccessReady=verifyAdminAccess().then(authorized=>{
         is_active:true
       };
       saveButton.disabled=true;
-      status.textContent='جاري حفظ التكليف…';
-      const {data,error}=await client.from('assignments').insert(payload).select('id').single();
+      cancelEditButton.disabled=true;
+      status.textContent=editingAssignmentId?'جاري حفظ تعديلات التكليف…':'جاري إنشاء التكليف…';
+      const result=editingAssignmentId
+        ?await client.from('assignments').update({...payload,is_active:window.currentEditingAssignmentActive??true}).eq('id',editingAssignmentId).select('id').single()
+        :await client.from('assignments').insert(payload).select('id').single();
+      const {data,error}=result;
       if(error){
         console.error('[Assignments] Create failed:',{code:error.code,message:error.message,details:error.details,hint:error.hint});
         status.textContent='تعذر حفظ التكليف: '+(error.message||'خطأ غير معروف')+(error.code?' ('+error.code+')':'');
         return;
       }
-      status.textContent='تم إنشاء التكليف بنجاح ✓';
-      form.reset();
-      $('assignmentDateInput').value=cairoToday();
+      const wasEditing=Boolean(editingAssignmentId);
+      resetAssignmentForm();
+      status.textContent=wasEditing?'تم حفظ تعديلات التكليف بنجاح ✓':'تم إنشاء التكليف بنجاح ✓';
       await refresh();
     }catch(error){
       console.error('[Assignments] Unexpected create error:',error);
       status.textContent='حدث خطأ غير متوقع أثناء الحفظ. راجع الاتصال ثم حاول مرة أخرى.';
     }finally{
       saveButton.disabled=false;
+      cancelEditButton.disabled=false;
     }
   });
   list.addEventListener('click',async event=>{
-    const button=event.target.closest('button[data-id]');
+    const button=event.target.closest('button[data-id][data-action]');
     if(!button||button.disabled)return;
     try{
       await window.adminAccessReady;
@@ -784,15 +835,39 @@ window.adminAccessReady=verifyAdminAccess().then(authorized=>{
         status.textContent='حسابك لا يملك صلاحية إدارة التكليفات.';
         return;
       }
-      button.disabled=true;
-      const {error}=await client.from('assignments')
-        .update({is_active:button.dataset.active!=='true'}).eq('id',button.dataset.id);
-      if(error){
-        console.error('[Assignments] Status update failed:',error);
-        status.textContent='تعذر تعديل حالة التكليف: '+error.message;
+      const action=button.dataset.action;
+      if(action==='edit'){
+        button.disabled=true;
+        await beginEdit(button.dataset.id);
         return;
       }
-      await refresh();
+      if(action==='delete'){
+        const row=button.closest('.assignment-admin-row');
+        const title=row?.querySelector('.assignment-admin-title')?.textContent||'هذا التكليف';
+        if(!confirm('هل أنت متأكد من حذف "'+title+'" نهائيًا؟\\n\\nسيتم حذف سجلات إنجاز الطلاب المرتبطة بهذا التكليف أيضًا، ولا يمكن التراجع عن الحذف.'))return;
+        button.disabled=true;
+        const {error}=await client.from('assignments').delete().eq('id',button.dataset.id);
+        if(error){
+          console.error('[Assignments] Delete failed:',error);
+          status.textContent='تعذر حذف التكليف: '+error.message;
+          return;
+        }
+        if(editingAssignmentId===button.dataset.id)resetAssignmentForm();
+        status.textContent='تم حذف التكليف وسجلات إنجازه المرتبطة بنجاح.';
+        await refresh();
+        return;
+      }
+      if(action==='toggle'){
+        button.disabled=true;
+        const {error}=await client.from('assignments')
+          .update({is_active:button.dataset.active!=='true'}).eq('id',button.dataset.id);
+        if(error){
+          console.error('[Assignments] Status update failed:',error);
+          status.textContent='تعذر تعديل حالة التكليف: '+error.message;
+          return;
+        }
+        await refresh();
+      }
     }catch(error){
       console.error('[Assignments] Status update exception:',error);
       status.textContent='حدث خطأ أثناء تعديل حالة التكليف.';
