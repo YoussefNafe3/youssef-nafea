@@ -704,7 +704,7 @@ window.adminAccessReady=verifyAdminAccess().then(authorized=>{
     }
     list.innerHTML=(data||[]).map(item=>{
       const days=Array.isArray(item.group_days)?item.group_days:[];
-      const tasks=Array.isArray(item.items)?item.items:[];
+      const tasks=(Array.isArray(item.items)?item.items:[]).flatMap(task=>typeof task==='string'?task.split(/\r?\n/).map(value=>value.trim()).filter(Boolean):[task]);
       return '<div class="assignment-admin-row"><div class="assignment-admin-row-main"><div class="assignment-admin-badges"><span class="assignment-admin-type">'+escapeHtml(typeNames[item.task_type]||'تكليف')+'</span><span class="assignment-admin-date">📅 '+escapeHtml(item.assignment_date)+'</span><span class="assignment-admin-status '+(item.is_active?'is-active':'is-hidden')+'">'+(item.is_active?'نشط':'مخفي')+'</span></div>'+
         (item.title?'<strong class="assignment-admin-title">'+escapeHtml(item.title)+'</strong>':'')+
         (item.description?'<p class="assignment-admin-description">'+escapeHtml(item.description)+'</p>':'')+
@@ -735,7 +735,7 @@ window.adminAccessReady=verifyAdminAccess().then(authorized=>{
         status.textContent='عنوان التكليف يجب أن يكون من 2 إلى 180 حرفًا.';
         return;
       }
-      const items=$('assignmentItemsInput').value.split(/\\r?\\n/).map(value=>value.trim()).filter(Boolean).slice(0,50);
+      const items=$('assignmentItemsInput').value.split(/\r?\n/).map(value=>value.trim()).filter(Boolean).slice(0,50);
       if(!items.length){
         status.textContent='اكتب مهمة واحدة على الأقل في خانة المهام المطلوبة.';
         return;
