@@ -136,6 +136,7 @@ $("sendForm").addEventListener("submit",async event=>{
   const result=await api(payload);
   showStatus("تم إنشاء الإشعار بنجاح لـ "+result.recipients+" طالب. عدد الأجهزة المسجلة ضمن المستهدفين: "+(result.registered_devices??"غير متاح")+". "+result.message,"ok");
   $("noticeTitle").value="";$("noticeMessage").value="";
+  busy=false;
   await loadData();
  }catch(error){showStatus(error.message,"err");}
  finally{busy=false;$("sendBtn").disabled=false;$("sendBtn").textContent="إرسال الإشعار الآن ←";}
