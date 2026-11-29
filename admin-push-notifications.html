@@ -50,6 +50,7 @@ form{display:grid;gap:12px}label{display:grid;gap:7px;color:#c5d3e6;font-size:10
   <div id="classTarget" class="hidden"><label>الصف الدراسي<select id="sendClass" class="field"><option value="first_science">أولى ثانوي – علوم متكاملة</option><option value="third_biology">ثالثة ثانوي – أحياء</option><option value="third_geology">ثالثة ثانوي – جيولوجيا</option></select></label></div>
   <div id="selectedTarget" class="hidden"><div class="picker-tools"><span class="hint" id="selectedCount">لم يتم تحديد طلاب</span><div><button type="button" id="selectAll">تحديد الكل</button><button type="button" id="clearAll">إلغاء</button></div></div><div class="picker" id="studentPicker"></div></div>
   <button class="btn primary" id="sendBtn" type="submit">إرسال الإشعار الآن ←</button>
+  <button class="btn" id="requestActivationBtn" type="button">🔔 إرسال طلب تفعيل الإشعارات</button>
  </form>
  <div class="status" id="pageStatus" role="status" aria-live="polite"></div>
  <p class="footnote">الإرسال متاح للطلاب النشطين فقط، ويُستبعد الحساب غير المفعل أو المؤرشف أو حسابات الإدارة. الحد الأقصى 500 طالب في عملية الإرسال الواحدة.</p>
@@ -121,6 +122,23 @@ $("classFilter").addEventListener("change",renderStudents);
 $("refreshBtn").addEventListener("click",loadData);
 $("selectAll").addEventListener("click",()=>{document.querySelectorAll(".student-check").forEach(x=>x.checked=true);updateSelectedCount();});
 $("clearAll").addEventListener("click",()=>{document.querySelectorAll(".student-check").forEach(x=>x.checked=false);updateSelectedCount();});
+$("requestActivationBtn").addEventListener("click",async()=>{
+ if(busy)return;clearStatus();
+ const target=document.querySelector('input[name="target"]:checked').value;
+ const payload={action:"request_activation",target};
+ if(target==="class")payload.class_group=$("sendClass").value;
+ if(target==="selected")payload.student_ids=[...document.querySelectorAll(".student-check:checked")].map(x=>Number(x.value));
+ const count=target==="all"?students.filter(s=>s.device_count===0).length:target==="class"?students.filter(s=>s.class_group===$("sendClass").value&&s.device_count===0).length:payload.student_ids.length;
+ if(!count){showStatus(target==="selected"?"حدد الطلاب الذين تريد إرسال الطلب إليهم.":"كل الطلاب ضمن الاختيار لديهم اشتراك مسجل بالفعل.","info");return;}
+ if(!confirm("إرسال طلب تفعيل الإشعارات إلى الطلاب الذين لا يملكون اشتراكًا مسجلًا؟ العدد المتوقع: "+count+" طالب."))return;
+ busy=true;$("requestActivationBtn").disabled=true;$("requestActivationBtn").textContent="جاري إرسال الطلبات…";
+ try{
+  const result=await api(payload);
+  showStatus("تم إرسال طلب التفعيل داخل المنصة إلى "+result.requested+" طالب. تم تخطي "+result.already_subscribed+" لديهم اشتراك بالفعل، و"+result.already_pending+" لديهم طلب غير مقروء بالفعل. سيظهر الطلب للطالب عند دخوله المنصة.", "ok");
+  busy=false;await loadData();
+ }catch(error){showStatus(error.message,"err");}
+ finally{busy=false;$("requestActivationBtn").disabled=false;$("requestActivationBtn").textContent="🔔 إرسال طلب تفعيل الإشعارات";}
+});
 $("sendForm").addEventListener("submit",async event=>{
  event.preventDefault();if(busy)return;clearStatus();
  const target=document.querySelector('input[name="target"]:checked').value;
