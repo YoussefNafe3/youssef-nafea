@@ -75,16 +75,16 @@ Deno.serve(async (req: Request) => {
 
   if (body.action === "list") {
     const { data: students, error: studentsError } = await admin.from("students")
-      .select("id,full_name,phone,class_group,activated,created_at")
+      .select("id,full_name,phone,class_group,activated,created_at,role")
       .eq("activated", true).is("archived_at", null)
-      .or("role.is.null,role.neq.admin")
       .order("full_name", { ascending: true }).limit(2000);
     if (studentsError) {
       console.error("Admin push student list failed", studentsError.message);
       return json({ success: false, message: "تعذر تحميل قائمة الطلاب." }, 500);
     }
 
-    const ids = (students || []).map((student: { id: number }) => student.id);
+    const activeStudents = (students || []).filter((student: { role?: string | null }) => String(student.role || "").trim().toLowerCase() !== "admin");
+    const ids = activeStudents.map((student: { id: number }) => student.id);
     let subscriptions: Array<{ student_id: number; updated_at: string | null; user_agent: string | null }> = [];
     if (ids.length) {
       const { data, error } = await admin.from("push_subscriptions")
@@ -103,7 +103,7 @@ Deno.serve(async (req: Request) => {
       byStudent.set(item.student_id, current);
     }
 
-    const result = (students || []).map((student: Record<string, unknown>) => {
+    const result = activeStudents.map((student: Record<string, unknown>) => {
       const devices = byStudent.get(Number(student.id)) || [];
       const labels = [...new Set(devices.map(item => deviceLabel(item.user_agent)))];
       const lastSeen = devices.map(item => item.updated_at).filter(Boolean).sort().reverse()[0] || null;
@@ -147,9 +147,8 @@ Deno.serve(async (req: Request) => {
 
   const target = String(body.target || "");
   let query = admin.from("students")
-    .select("id,full_name,class_group")
-    .eq("activated", true).is("archived_at", null)
-    .or("role.is.null,role.neq.admin");
+    .select("id,full_name,class_group,role")
+    .eq("activated", true).is("archived_at", null);
 
   if (target === "class") {
     const classGroup = String(body.class_group || "");
@@ -174,14 +173,15 @@ Deno.serve(async (req: Request) => {
     console.error("Admin push recipient lookup failed", recipientsError.message);
     return json({ success: false, message: "تعذر تحديد الطلاب المستهدفين." }, 500);
   }
-  if (!recipients?.length) {
+  const eligibleRecipients = (recipients || []).filter((student: { role?: string | null }) => String(student.role || "").trim().toLowerCase() !== "admin");
+  if (!eligibleRecipients.length) {
     return json({ success: false, message: "لا يوجد طلاب نشطون ضمن الاختيار المحدد." }, 404);
   }
-  if (recipients.length > MAX_RECIPIENTS) {
+  if (eligibleRecipients.length > MAX_RECIPIENTS) {
     return json({ success: false, message: "عدد الطلاب يتجاوز الحد المسموح للإرسال الواحد." }, 413);
   }
 
-  const rows = recipients.map(student => ({
+  const rows = eligibleRecipients.map(student => ({
     student_id: student.id,
     title,
     message,
@@ -196,12 +196,12 @@ Deno.serve(async (req: Request) => {
   }
 
   const { data: subscriptionRows, error: subscriptionCountError } = await admin
-    .from("push_subscriptions").select("student_id").in("student_id", recipients.map(student => student.id));
+    .from("push_subscriptions").select("student_id").in("student_id", eligibleRecipients.map(student => student.id));
   const registeredDevices = subscriptionCountError ? null : (subscriptionRows || []).length;
 
   return json({
     success: true,
-    recipients: recipients.length,
+    recipients: eligibleRecipients.length,
     registered_devices: registeredDevices,
     message: "تم حفظ الإشعار للطلاب المستهدفين، وبدأ النظام محاولة إرساله للأجهزة المسجلة.",
   });
