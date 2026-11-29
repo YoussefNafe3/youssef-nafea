@@ -132,6 +132,80 @@ Deno.serve(async (req: Request) => {
     });
   }
 
+  if (body.action === "request_activation") {
+    const target = String(body.target || "");
+    let query = admin.from("students")
+      .select("id,full_name,class_group,role")
+      .eq("activated", true).is("archived_at", null);
+    if (target === "class") {
+      const classGroup = String(body.class_group || "");
+      if (!CLASS_GROUPS.has(classGroup)) return json({ success: false, message: "اختر صفًا دراسيًا صحيحًا." }, 400);
+      query = query.eq("class_group", classGroup);
+    } else if (target === "selected") {
+      const rawIds = Array.isArray(body.student_ids) ? body.student_ids : [];
+      const ids = [...new Set(rawIds.map(value => Number(value)).filter(value => Number.isSafeInteger(value) && value > 0))];
+      if (!ids.length || ids.length > MAX_RECIPIENTS) return json({ success: false, message: "حدد طالبًا واحدًا على الأقل وبحد أقصى 500 طالب." }, 400);
+      query = query.in("id", ids);
+    } else if (target !== "all") {
+      return json({ success: false, message: "حدد طريقة إرسال صحيحة." }, 400);
+    }
+
+    const { data: matched, error: matchedError } = await query.order("id", { ascending: true }).limit(MAX_RECIPIENTS + 1);
+    if (matchedError) {
+      console.error("Push activation recipient lookup failed", matchedError.message);
+      return json({ success: false, message: "تعذر تحديد الطلاب المستهدفين." }, 500);
+    }
+    const eligible = (matched || []).filter((student: { role?: string | null }) => String(student.role || "").trim().toLowerCase() !== "admin");
+    if (eligible.length > MAX_RECIPIENTS) return json({ success: false, message: "عدد الطلاب يتجاوز الحد المسموح في الطلب الواحد (500)." }, 413);
+    if (!eligible.length) return json({ success: false, message: "لا يوجد طلاب نشطون ضمن الاختيار المحدد." }, 404);
+
+    const ids = eligible.map(student => student.id);
+    const { data: subscriptions, error: subscriptionsError } = await admin.from("push_subscriptions")
+      .select("student_id").in("student_id", ids);
+    if (subscriptionsError) {
+      console.error("Push activation subscription lookup failed", subscriptionsError.message);
+      return json({ success: false, message: "تعذر التحقق من اشتراكات الطلاب." }, 500);
+    }
+    const subscribed = new Set((subscriptions || []).map(row => Number(row.student_id)));
+    const unregistered = eligible.filter(student => !subscribed.has(Number(student.id)));
+    if (!unregistered.length) {
+      return json({ success: true, requested: 0, already_subscribed: eligible.length, already_pending: 0, message: "كل الطلاب لديهم اشتراك مسجل بالفعل." });
+    }
+
+    const { data: pendingRows, error: pendingError } = await admin.from("notifications")
+      .select("student_id").eq("type", "push_activation_request").eq("is_read", false)
+      .in("student_id", unregistered.map(student => student.id));
+    if (pendingError) {
+      console.error("Push activation pending lookup failed", pendingError.message);
+      return json({ success: false, message: "تعذر التحقق من طلبات التفعيل السابقة." }, 500);
+    }
+    const pending = new Set((pendingRows || []).map(row => Number(row.student_id)));
+    const fresh = unregistered.filter(student => !pending.has(Number(student.id)));
+    if (!fresh.length) {
+      return json({ success: true, requested: 0, already_subscribed: subscribed.size, already_pending: unregistered.length, message: "يوجد طلب تفعيل غير مقروء بالفعل لدى الطلاب المحددين." });
+    }
+
+    const rows = fresh.map(student => ({
+      student_id: student.id,
+      title: "فعّل إشعارات منصة د. يوسف نافع",
+      message: "فعّل إشعارات المنصة ليصلك كل جديد عن المحاضرات والامتحانات والنتائج حتى عندما لا تكون المنصة مفتوحة. اضغط «تفعيل الإشعارات الآن» من داخل المنصة.",
+      type: "push_activation_request",
+      is_read: false,
+    }));
+    const { error: insertError } = await admin.from("notifications").insert(rows);
+    if (insertError) {
+      console.error("Push activation request insert failed", insertError.message);
+      return json({ success: false, message: "تعذر حفظ طلبات التفعيل." }, 500);
+    }
+    return json({
+      success: true,
+      requested: fresh.length,
+      already_subscribed: subscribed.size,
+      already_pending: unregistered.length - fresh.length,
+      message: "تم إنشاء طلب التفعيل داخل المنصة. سيظهر للطلاب عند دخولهم، ولن يظهر كإشعار Push على جهاز غير مسجل أصلًا.",
+    });
+  }
+
   if (body.action !== "send") {
     return json({ success: false, message: "العملية المطلوبة غير معروفة." }, 400);
   }
