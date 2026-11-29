@@ -677,6 +677,7 @@ window.adminAccessReady=verifyAdminAccess().then(authorized=>{
   const saveButton=document.getElementById('saveAssignmentBtn');
   const cancelEditButton=document.getElementById('cancelAssignmentEditBtn');
   let editingAssignmentId=null;
+  let originalEditingItems=[];
   const $=id=>document.getElementById(id);
   const dayNames={saturday:'السبت',sunday:'الأحد',monday:'الإثنين',tuesday:'الثلاثاء',wednesday:'الأربعاء',thursday:'الخميس'};
   const typeNames={recitation:'تسميع',homework:'واجب منزلي',homework_recitation:'واجب وتسميع',worksheet:'ورقة عمل',other:'تكليف'};
@@ -727,6 +728,7 @@ window.adminAccessReady=verifyAdminAccess().then(authorized=>{
   }
   function resetAssignmentForm(){
     editingAssignmentId=null;
+    originalEditingItems=[];
     window.currentEditingAssignmentActive=null;
     form.reset();
     $('assignmentDateInput').value=cairoToday();
@@ -752,7 +754,8 @@ window.adminAccessReady=verifyAdminAccess().then(authorized=>{
     $('assignmentClassInput').value=item.class_group||'all';
     $('assignmentDateInput').value=item.assignment_date||cairoToday();
     $('assignmentDescriptionInput').value=item.description||'';
-    $('assignmentItemsInput').value=(Array.isArray(item.items)?item.items:[]).map(taskToText).filter(Boolean).join('\\n');
+    originalEditingItems=(Array.isArray(item.items)?item.items:[]).map(taskToText).flatMap(task=>task.split(/\r?\n/).map(value=>value.trim()).filter(Boolean));
+    $('assignmentItemsInput').value=originalEditingItems.join('\n');
     saveButton.textContent='💾 حفظ تعديلات التكليف';
     cancelEditButton.hidden=false;
     status.textContent='أنت تعدّل تكليفًا موجودًا. حفظ التعديلات لن يحذف سجلات إنجاز الطلاب.';
@@ -785,6 +788,10 @@ window.adminAccessReady=verifyAdminAccess().then(authorized=>{
       if(!items.length){
         status.textContent='اكتب مهمة واحدة على الأقل في خانة المهام المطلوبة.';
         return;
+      }
+      if(editingAssignmentId && JSON.stringify(items)!==JSON.stringify(originalEditingItems)){
+        const proceed=confirm('تنبيه: تقدم الطلاب محفوظ حسب ترتيب أرقام المهام. تغيير نص المهام أو ترتيبها أو عددها قد يجعل علامات الإنجاز القديمة لا تطابق المهام الجديدة. هل تريد حفظ التعديل مع الإبقاء على سجلات الإنجاز الحالية؟');
+        if(!proceed)return;
       }
       const taskType=$('assignmentTypeInput').value;
       if(!Object.prototype.hasOwnProperty.call(typeNames,taskType)){
