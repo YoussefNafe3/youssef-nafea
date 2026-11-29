@@ -2164,11 +2164,18 @@ studentNotificationList.addEventListener("click",event=>{
   const activationButton=event.target.closest("[data-activate-push]");
   if(activationButton){
     const noticeId=String(activationButton.dataset.activatePush||"");
+    activationButton.disabled=true;
+    activationButton.textContent="جاري التفعيل…";
     activateDevicePush().then(()=>{
-      if(Notification.permission==="granted" && enableDeviceNotificationsLabel.textContent==="✓ تم تفعيل الإشعارات"){
+      if("Notification" in window && Notification.permission==="granted" && enableDeviceNotificationsLabel.textContent==="✓ تم تفعيل الإشعارات"){
         dismissedDashboardNotificationIds.add(noticeId);
         persistDismissedNotificationIds();
         renderDashboardNotifications();
+      }
+    }).finally(()=>{
+      if(activationButton.isConnected){
+        activationButton.disabled=false;
+        activationButton.textContent="تفعيل الإشعارات الآن";
       }
     });
     return;
