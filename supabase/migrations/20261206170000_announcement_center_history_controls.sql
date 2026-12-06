@@ -28,10 +28,10 @@ begin
     return jsonb_build_object('success',false,'reason','not_available');
   end if;
 
-  insert into public.announcement_student_state(announcement_id,student_id,acknowledged_at)
+  insert into public.announcement_student_state as current_state(announcement_id,student_id,acknowledged_at)
   values(p_announcement_id,v_student_id,now())
   on conflict(announcement_id,student_id) do update
-    set acknowledged_at=coalesce(public.announcement_student_state.acknowledged_at,excluded.acknowledged_at),
+    set acknowledged_at=coalesce(current_state.acknowledged_at,excluded.acknowledged_at),
         updated_at=now();
   return jsonb_build_object('success',true);
 end;
@@ -64,10 +64,10 @@ begin
     return jsonb_build_object('success',false,'reason','not_available');
   end if;
 
-  insert into public.announcement_student_state(announcement_id,student_id,dismissed_at)
+  insert into public.announcement_student_state as current_state(announcement_id,student_id,dismissed_at)
   values(p_announcement_id,v_student_id,now())
   on conflict(announcement_id,student_id) do update
-    set dismissed_at=coalesce(public.announcement_student_state.dismissed_at,excluded.dismissed_at),
+    set dismissed_at=coalesce(current_state.dismissed_at,excluded.dismissed_at),
         updated_at=now();
   return jsonb_build_object('success',true);
 end;
@@ -98,10 +98,10 @@ begin
       or (a.target_type='students' and v_student_id=any(a.target_student_ids)));
   if not found then return jsonb_build_object('success',false); end if;
 
-  insert into public.announcement_student_state(announcement_id,student_id,click_count,last_clicked_at)
+  insert into public.announcement_student_state as current_state(announcement_id,student_id,click_count,last_clicked_at)
   values(p_announcement_id,v_student_id,1,now())
   on conflict(announcement_id,student_id) do update
-    set click_count=public.announcement_student_state.click_count+1,
+    set click_count=current_state.click_count+1,
         last_clicked_at=now(),updated_at=now();
   return jsonb_build_object('success',true);
 end;
