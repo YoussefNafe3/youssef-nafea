@@ -97,7 +97,12 @@ function showCurrent(){
     }
    }catch(e){console.warn('[Announcements] impression not recorded',e)}
   }
-  index=(index+1)%Math.max(queue.length,1);
+  if(a.can_show_in_ticker){
+   var currentIndex=queue.findIndex(function(item){return item.id===a.id;});
+   index=currentIndex>=0?(currentIndex+1)%queue.length:0;
+  }else{
+   index=0;
+  }
   updateQueue();
   if(queue.length)showCurrent();
  },duration);
@@ -125,12 +130,13 @@ async function load(){
   db=window.__ynAnnouncementClient||window.supabase.createClient(URL,KEY);
   window.__ynAnnouncementClient=db;
   var sessionResult=await db.auth.getSession(),session=sessionResult.data?.session;
-  if(!session)return;
+  if(!session){document.getElementById('yn-ann-root')?.remove();document.getElementById('yn-ann-center')?.remove();document.getElementById('yn-ann-modal')?.remove();return;}
   var {data,error}=await rpc('student_list_announcements',{p_page:PAGE});
   if(error)throw error;
   items=Array.isArray(data)?data:[];
   var activeCenter=items.filter(function(a){return a.show_in_center===true});
   var count=activeCenter.filter(function(a){return !a.acknowledged_at&&!a.dismissed_at}).length;
+  var centerButton=document.getElementById('yn-ann-center');if(centerButton)centerButton.hidden=!activeCenter.length;
   var badge=document.getElementById('yn-ann-count');badge.textContent=count>99?'99+':String(count);badge.hidden=count<1;
   updateQueue();
  }catch(e){console.warn('[Announcements] load failed:',e.message||e)}
@@ -155,6 +161,6 @@ document.addEventListener('click',async function(e){
  if(ack){ack.disabled=true;var r=await rpc('student_acknowledge_announcement',{p_announcement_id:ack.dataset.annAck});if(r.error||!r.data?.success){ack.disabled=false;return}var a=items.find(x=>x.id===ack.dataset.annAck);if(a)a.acknowledged_at=new Date().toISOString();ack.remove();openCenter();return}
  if(dismiss){dismiss.disabled=true;var d=await rpc('student_dismiss_announcement',{p_announcement_id:dismiss.dataset.annDismiss});if(d.error||!d.data?.success){dismiss.disabled=false;return}var item=items.find(x=>x.id===dismiss.dataset.annDismiss);if(item){item.dismissed_at=new Date().toISOString();item.can_show_in_ticker=false;}items=items.filter(x=>x.id!==dismiss.dataset.annDismiss||x.show_in_center);openCenter();updateQueue();}
 });
-function start(){injectStyle();createShell();load();document.addEventListener('visibilitychange',function(){if(!document.hidden){load();showCurrent()}});setInterval(load,60000)}
+function start(){injectStyle();createShell();load();document.addEventListener('visibilitychange',function(){if(document.hidden){clearTimeout(timer)}else{load();showCurrent()}});setInterval(load,60000)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();

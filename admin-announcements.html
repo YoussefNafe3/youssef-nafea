@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مركز الإعلانات | د. يوسف نافع</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#081321;--surface:#102136;--surface2:#142b40;--line:rgba(166,190,220,.14);--text:#eff7fb;--muted:#9bb0c4;--mint:#72d8c3;--gold:#d8bd7a;--red:#ff8290}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 8% 0,rgba(75,185,165,.13),transparent 33%),radial-gradient(ellipse at 94% 90%,rgba(94,113,181,.12),transparent 35%),linear-gradient(145deg,#07111e,#0d1d2e 52%,#081321);color:var(--text);font-family:Cairo,Arial,sans-serif}
+a{color:inherit}.shell{max-width:1500px;margin:auto;padding:25px clamp(12px,3vw,42px) 60px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:22px 25px;border:1px solid var(--line);border-radius:21px;background:linear-gradient(110deg,rgba(21,43,62,.94),rgba(14,31,49,.94));box-shadow:0 20px 50px #0003;margin-bottom:20px;position:relative;overflow:hidden}
+.top:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,var(--mint),var(--gold),transparent)}
+.kicker{font-size:10px;letter-spacing:2px;color:var(--mint);font-weight:900}.top h1{font-size:clamp(21px,3vw,30px);margin:4px 0 0;font-weight:900}.top p{font-size:12px;color:var(--muted);margin:4px 0 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid var(--line);border-radius:11px;padding:10px 14px;background:#ffffff09;color:var(--text);font:800 12px Cairo;text-decoration:none;cursor:pointer;transition:.2s}.btn:hover{transform:translateY(-2px);border-color:#72d8c366}.btn.primary{background:linear-gradient(120deg,#347d78,#24635f);border-color:#72d8c355;color:#effffb}.btn.danger{border-color:#ff829044;color:#ffabb3;background:#6e233222}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 18px}.stat,.panel{border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,rgba(18,39,59,.95),rgba(12,29,46,.95));box-shadow:0 12px 35px #0002}.stat{padding:16px 18px}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{display:block;font-size:26px;color:var(--gold);margin-top:3px}
+.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(330px,.85fr);gap:16px;align-items:start}.panel{padding:20px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.panel h2{font-size:17px;margin:0;font-weight:900}.hint{font-size:11px;color:var(--muted);line-height:1.8}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:grid;gap:6px}.field.full{grid-column:1/-1}.field label,.label{font-size:11px;font-weight:800;color:#d4e3ed}.field input,.field select,.field textarea,.field-control{width:100%;border:1px solid #ffffff19;border-radius:10px;padding:10px 12px;background:#071523;color:var(--text);font:12px Cairo;outline:none}.field textarea{min-height:84px;resize:vertical;line-height:1.8}.field input:focus,.field select:focus,.field textarea:focus{border-color:#72d8c388;box-shadow:0 0 0 3px #72d8c31a}
+.checks{display:flex;flex-wrap:wrap;gap:8px}.check{display:flex;align-items:center;gap:7px;border:1px solid #ffffff15;border-radius:10px;padding:8px 10px;background:#ffffff06;color:#d5e3ed;font-size:11px}.check input{accent-color:#72d8c3}
+.section-box{grid-column:1/-1;padding:12px;border:1px solid #ffffff14;border-radius:13px;background:#ffffff04}.section-title{font-size:12px;font-weight:900;color:var(--gold);margin-bottom:9px}
+.inline{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.inline>*{flex:1}.subtle{font-size:10px;color:var(--muted);line-height:1.8}
+#studentPicker{max-height:170px;overflow:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:9px}
+.student-option{display:flex;align-items:center;gap:7px;padding:7px 9px;border:1px solid #ffffff12;border-radius:9px;font-size:10px;color:#dbe8f0}.student-option input{accent-color:#72d8c3}
+.list{display:grid;gap:10px}.announcement-card{padding:14px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(135deg,#152a3eaa,#0c1b2caa);animation:rise .35s ease both}.card-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.card-title{font-size:13px;font-weight:900}.card-msg{font-size:11px;color:#b8c9d8;line-height:1.8;margin:6px 0}.badge{display:inline-flex;padding:4px 8px;border-radius:20px;font-size:9px;font-weight:900;background:#72d8c31a;color:#a8f1e2;border:1px solid #72d8c333}.badge.off{background:#ff82901a;color:#ffadb5;border-color:#ff829033}.card-meta{display:flex;gap:7px;flex-wrap:wrap;font-size:9px;color:#91a7bb}.card-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}.card-actions button{font:800 10px Cairo;padding:7px 10px}
+.status{min-height:22px;margin-top:9px;font-size:11px;color:var(--gold)}.empty{padding:28px 10px;text-align:center;border:1px dashed #ffffff22;border-radius:13px;color:var(--muted);font-size:11px;line-height:2}
+.preview{padding:13px;border:1px solid #72d8c333;border-radius:14px;background:linear-gradient(120deg,#112c3c,#102337);margin-top:14px}.preview small{color:var(--mint);font-size:9px;font-weight:900}.preview strong{display:block;font-size:12px;margin:5px 0}.preview span{font-size:10px;color:#c0d0dd}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(max-width:980px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){.shell{padding:12px 10px 35px}.top{padding:17px;align-items:flex-start;flex-direction:column}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:22px}.panel{padding:14px}.form{grid-template-columns:1fr}.field.full,.section-box{grid-column:auto}#studentPicker{grid-template-columns:1fr}.actions{width:100%}.actions .btn{flex:1;text-align:center}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="top"><div><span class="kicker">ANNOUNCEMENT CONTROL CENTER</span><h1>مركز الإعلانات والتنبيهات</h1><p>أنشئ رسائلك، تحكم في توقيت ظهورها، وتابع تفاعل الطلاب معها.</p></div><div class="actions"><a class="btn" href="admin.html">← لوحة الإدارة</a><button class="btn" id="refresh" type="button">↻ تحديث</button></div></header>
+<section class="stats"><div class="stat"><small>إجمالي الإعلانات</small><strong id="statTotal">—</strong></div><div class="stat"><small>إعلانات نشطة</small><strong id="statActive">—</strong></div><div class="stat"><small>مرات الظهور</small><strong id="statViews">—</strong></div><div class="stat"><small>نقرات الروابط</small><strong id="statClicks">—</strong></div></section>
+<div class="layout">
+<section class="panel">
+<div class="panel-head"><div><h2 id="formHeading">＋ إنشاء إعلان جديد</h2><div class="hint">كل الإعدادات قابلة للتعديل قبل النشر أو بعده.</div></div></div>
+<form id="announcementForm" class="form">
+<input type="hidden" id="announcementId">
+<div class="field full"><label for="title">عنوان الإعلان</label><input id="title" maxlength="140" required placeholder="مثال: تم رفع محاضرة جديدة"></div>
+<div class="field full"><label for="message">نص الإعلان</label><textarea id="message" maxlength="700" required placeholder="اكتب الرسالة التي ستظهر للطلاب..."></textarea></div>
+<div class="field"><label for="type">نوع الإعلان</label><select id="type"><option value="announcement">📢 إعلان</option><option value="urgent">🚨 عاجل</option><option value="new">✨ جديد</option><option value="reminder">🔔 تذكير</option><option value="success">⭐ خبر سار</option></select></div>
+<div class="field"><label for="priority">الأولوية</label><select id="priority"><option value="10">10 — قصوى</option><option value="8">8 — عالية</option><option value="5" selected>5 — عادية</option><option value="3">3 — منخفضة</option><option value="1">1 — أقل أولوية</option></select></div>
+<div class="section-box"><div class="section-title">🎯 الجمهور المستهدف</div><div class="checks"><label class="check"><input type="radio" name="target" value="all" checked> جميع الطلاب</label><label class="check"><input type="radio" name="target" value="classes"> صفوف محددة</label><label class="check"><input type="radio" name="target" value="students"> طلاب محددون</label></div>
+<div id="classTargets" class="checks" hidden style="margin-top:10px"><label class="check"><input type="checkbox" name="class" value="first_science"> أولى علوم متكاملة</label><label class="check"><input type="checkbox" name="class" value="third_biology"> ثالثة أحياء</label><label class="check"><input type="checkbox" name="class" value="third_geology"> ثالثة جيولوجيا</label></div>
+<div id="studentTargets" hidden style="margin-top:10px"><div class="inline"><input class="field-control" id="studentSearch" placeholder="ابحث بالاسم أو رقم الهاتف"><button type="button" class="btn" id="loadStudents">تحميل الطلاب</button></div><div id="studentPicker"></div><div class="subtle" id="selectedCount">لم يتم تحديد طلاب</div></div></div>
+<div class="section-box"><div class="section-title">📍 أماكن ظهور الإعلان</div><div class="checks"><label class="check"><input type="radio" name="scope" value="all_pages" checked> كل صفحات المنصة</label><label class="check"><input type="radio" name="scope" value="selected_pages"> صفحات محددة</label></div>
+<div id="pageTargets" class="checks" hidden style="margin-top:10px">
+<label class="check"><input type="checkbox" name="page" value="dashboard.html"> الرئيسية</label><label class="check"><input type="checkbox" name="page" value="courses.html"> الكورسات</label><label class="check"><input type="checkbox" name="page" value="videos.html"> الفيديوهات</label><label class="check"><input type="checkbox" name="page" value="practice.html"> التدريبات</label><label class="check"><input type="checkbox" name="page" value="online-exams.html"> الامتحانات</label><label class="check"><input type="checkbox" name="page" value="results.html"> النتائج</label><label class="check"><input type="checkbox" name="page" value="files.html"> الملفات</label><label class="check"><input type="checkbox" name="page" value="booking.html"> الحجز</label><label class="check"><input type="checkbox" name="page" value="physics-surprise.html"> مفاجأة الفيزياء</label>
+</div></div>
+<div class="section-box"><div class="section-title">⏱️ مرات الظهور ومدة العرض</div>
+<div class="form">
+<div class="field"><label for="maxImpressions">عدد مرات الظهور لكل طالب</label><select id="maxImpressions"><option value="1">مرة واحدة</option><option value="2">مرتين</option><option value="3" selected>3 مرات</option><option value="5">5 مرات</option><option value="10">10 مرات</option><option value="0">غير محدود</option><option value="custom">عدد مخصص</option></select></div>
+<div class="field" id="customCountWrap" hidden><label for="customCount">العدد المخصص</label><input id="customCount" type="number" min="1" max="1000" value="4"></div>
+<div class="field"><label for="duration">مدة ظهور الإعلان في كل مرة</label><select id="duration"><option value="4">4 ثوانٍ</option><option value="6">6 ثوانٍ</option><option value="8">8 ثوانٍ</option><option value="10">10 ثوانٍ</option><option value="12" selected>12 ثانية</option><option value="15">15 ثانية</option><option value="20">20 ثانية</option><option value="30">30 ثانية</option><option value="45">45 ثانية</option><option value="60">60 ثانية</option><option value="custom">مدة مخصصة</option></select></div>
+<div class="field" id="customDurationWrap" hidden><label for="customDuration">المدة بالثواني (4–120)</label><input id="customDuration" type="number" min="4" max="120" value="18"></div>
+<div class="field"><label for="repeat">الفاصل بين مرات الظهور</label><select id="repeat"><option value="0">بدون فاصل إضافي</option><option value="15">15 دقيقة</option><option value="60">ساعة</option><option value="360">6 ساعات</option><option value="720">12 ساعة</option><option value="1440">يوم</option><option value="custom">فاصل مخصص</option></select></div>
+<div class="field" id="customRepeatWrap" hidden><label for="customRepeat">الفاصل بالدقائق (حتى 7 أيام)</label><input id="customRepeat" type="number" min="1" max="10080" value="30"></div>
+</div><div class="subtle">تُحتسب المشاهدة بعد انتهاء مدة العرض المحددة، وليس بمجرد تحميل الصفحة. الصفر يعني ظهورًا غير محدود.</div></div>
+<div class="section-box"><div class="section-title">📆 الجدولة</div><div class="form">
+<div class="field"><label for="startsAt">بداية النشر</label><input id="startsAt" type="datetime-local"></div>
+<div class="field"><label for="endsAt">نهاية الصلاحية (اختياري)</label><input id="endsAt" type="datetime-local"></div>
+</div></div>
+<div class="section-box"><div class="section-title">⚙️ طريقة العرض والتفاعل</div><div class="checks">
+<label class="check"><input id="showTicker" type="checkbox" checked> عرض في الشريط المتحرك</label><label class="check"><input id="showCenter" type="checkbox" checked> حفظ في مركز الإعلانات</label><label class="check"><input id="allowDismiss" type="checkbox" checked> السماح للطالب بإخفائه</label><label class="check"><input id="requireAck" type="checkbox"> يتطلب تأكيد الاطلاع</label><label class="check"><input id="isActive" type="checkbox" checked> نشر الإعلان وتفعيله</label>
+</div></div>
+<div class="section-box"><div class="section-title">🔗 رابط اختياري داخل الإعلان</div><div class="form"><div class="field"><label for="linkUrl">الرابط (داخلي أو HTTPS)</label><input id="linkUrl" placeholder="/videos.html أو https://..."></div><div class="field"><label for="linkLabel">نص الزر</label><input id="linkLabel" maxlength="40" value="عرض التفاصيل"></div></div></div>
+<div class="field full"><button class="btn primary" id="saveBtn" type="submit">حفظ الإعلان ←</button><button class="btn" id="cancelEdit" type="button" hidden>إلغاء التعديل</button></div>
+</form>
+<div class="preview"><small>معاينة مباشرة — شريط الأخبار</small><strong id="previewTitle">عنوان الإعلان يظهر هنا</strong><span id="previewMessage">وسيظهر نص الإعلان داخل الشريط بهذه الطريقة.</span></div>
+<div class="status" id="formStatus" role="status" aria-live="polite"></div>
+</section>
+<section class="panel"><div class="panel-head"><div><h2>الإعلانات وسجل الأداء</h2><div class="hint">تحكم في التفعيل، التعديل، والحذف مع متابعة وصول كل إعلان.</div></div></div><div class="list" id="announcementList"><div class="empty">جاري تحميل الإعلانات...</div></div><div class="status" id="listStatus" role="status"></div></section>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+'use strict';
+const URL='https://nhdowqzecpwmkunczodl.supabase.co';
+const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5oZG93cXplY3B3bWt1bmN6b2RsIiwiaWF0IjoxNzgwNjAwMjU1LCJleHAiOjIwOTYxNzYyNTV9.Tdfx0e610t059HG1QZVtsqO_UIppi8Axd02fU6jqqTo';
+const db=supabase.createClient(URL,KEY);
+let rows=[],students=[],access=null;
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=v=>v?new Date(v).toLocaleString('ar-EG'):'—';
+const status=(id,msg)=>$(id).textContent=msg;
+async function rpc(name,args){const r=await db.rpc(name,args||{});if(r.error)throw r.error;return r.data}
+async function authorize(){
+ const {data:{user},error}=await db.auth.getUser();if(error||!user){location.replace('admin-login.html');return false}
+ const {data:profile,error:pe}=await db.from('students').select('role').eq('phone',String(user.email||'').split('@')[0]).maybeSingle();
+ if(pe||String(profile?.role||'').toLowerCase()!=='admin'){location.replace('dashboard.html');return false}
+ access=await rpc('admin_get_my_access');
+ if(access?.success!==true||!(access.is_owner===true||access.permissions?.announcements===true)){
+ document.body.innerHTML='<main style="max-width:600px;margin:12vh auto;padding:28px;text-align:center;color:#fff;font-family:Cairo,Arial"><h2>لا تملك صلاحية إدارة الإعلانات</h2><p>اطلب من مالك المنصة تفعيل صلاحية الإعلانات لحسابك.</p><a href="admin.html" style="color:#72d8c3">العودة إلى لوحة الإدارة</a></main>';return false}
+ return true;
+}
+function val(id){return $(id).value}
+function checked(id){return $(id).checked}
+function selected(name){return [...document.querySelectorAll('input[name="'+name+'"]:checked')].map(x=>x.value)}
+function selectedTarget(){return document.querySelector('input[name=target]:checked').value}
+function selectedScope(){return document.querySelector('input[name=scope]:checked').value}
+function togglePanels(){
+ $('classTargets').hidden=selectedTarget()!=='classes';$('studentTargets').hidden=selectedTarget()!=='students';$('pageTargets').hidden=selectedScope()!=='selected_pages';
+ $('customCountWrap').hidden=val('maxImpressions')!=='custom';$('customDurationWrap').hidden=val('duration')!=='custom';$('customRepeatWrap').hidden=val('repeat')!=='custom';
+}
+function updatePreview(){$('previewTitle').textContent=val('title')||'عنوان الإعلان يظهر هنا';$('previewMessage').textContent=val('message')||'وسيظهر نص الإعلان داخل الشريط بهذه الطريقة.'}
+async function loadStudents(){
+ $('loadStudents').disabled=true;try{students=await rpc('admin_list_announcement_students',{p_search:val('studentSearch')||null});renderStudents()}catch(e){status('formStatus','تعذر تحميل الطلاب: '+e.message)}finally{$('loadStudents').disabled=false}
+}
+function renderStudents(){
+ const picked=new Set(selected('student'));$('studentPicker').innerHTML=students.length?students.map(s=>'<label class="student-option"><input type="checkbox" name="student" value="'+Number(s.id)+'" '+(picked.has(String(s.id))?'checked':'')+'><span>'+esc(s.full_name||'طالب')+' · '+esc(s.class_group||'—')+'</span></label>').join(''):'<div class="subtle">لا يوجد طلاب مطابقون.</div>';
+ $('selectedCount').textContent='تم تحديد '+selected('student').length+' طالب';
+}
+function payload(){
+ let count=val('maxImpressions')==='custom'?Number(val('customCount')):Number(val('maxImpressions'));
+ let duration=val('duration')==='custom'?Number(val('customDuration')):Number(val('duration'));
+ let repeat=val('repeat')==='custom'?Number(val('customRepeat')):Number(val('repeat'));
+ const target=selectedTarget(),scope=selectedScope();
+ const starts=val('startsAt')?new Date(val('startsAt')).toISOString():new Date().toISOString();
+ const ends=val('endsAt')?new Date(val('endsAt')).toISOString():null;
+ if(count<0||count>1000||!Number.isInteger(count))throw Error('تحقق من عدد مرات الظهور.');
+ if(duration<4||duration>120||!Number.isInteger(duration))throw Error('مدة العرض يجب أن تكون من 4 إلى 120 ثانية.');
+ if(repeat<0||repeat>10080||!Number.isInteger(repeat))throw Error('الفاصل الزمني غير صحيح.');
+ if(ends&&new Date(ends)<=new Date(starts))throw Error('تاريخ الانتهاء يجب أن يكون بعد بداية النشر.');
+ const link=val('linkUrl').trim();if(link&&!((link.startsWith('/')&&!link.startsWith('//'))||/^https:\/\//i.test(link)))throw Error('الرابط يجب أن يكون داخليًا أو يبدأ بـ HTTPS.');
+ return {
+  id:val('announcementId')||null,title:val('title').trim(),message:val('message').trim(),announcement_type:val('type'),
+  priority:Number(val('priority')),target_type:target,target_classes:target==='classes'?selected('class'):[],
+  target_student_ids:target==='students'?selected('student').map(Number):[],
+  display_scope:scope,display_pages:scope==='selected_pages'?selected('page'):[],
+  max_impressions:count,display_duration_seconds:duration,repeat_interval_minutes:repeat,
+  starts_at:starts,ends_at:ends,show_in_ticker:checked('showTicker'),show_in_center:checked('showCenter'),
+  allow_dismiss:checked('allowDismiss'),require_acknowledgement:checked('requireAck'),is_active:checked('isActive'),
+  link_url:link||null,link_label:val('linkLabel').trim()||'عرض التفاصيل'
+ };
+}
+function resetForm(){
+ $('announcementForm').reset();$('announcementId').value='';$('formHeading').textContent='＋ إنشاء إعلان جديد';$('saveBtn').textContent='حفظ الإعلان ←';$('cancelEdit').hidden=true;
+ $('startsAt').value=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);
+ document.querySelector('input[name=target][value=all]').checked=true;document.querySelector('input[name=scope][value=all_pages]').checked=true;
+ togglePanels();updatePreview();
+}
+function fillForm(a){
+ $('announcementId').value=a.id;$('title').value=a.title;$('message').value=a.message;$('type').value=a.announcement_type;$('priority').value=String(a.priority);
+ document.querySelector('input[name=target][value="'+a.target_type+'"]').checked=true;
+ document.querySelectorAll('input[name=class]').forEach(x=>x.checked=(a.target_classes||[]).includes(x.value));
+ document.querySelectorAll('input[name=student]').forEach(x=>x.checked=(a.target_student_ids||[]).includes(Number(x.value)));
+ document.querySelector('input[name=scope][value="'+(a.display_pages?.includes('*')?'all_pages':'selected_pages')+'"]').checked=true;
+ document.querySelectorAll('input[name=page]').forEach(x=>x.checked=(a.display_pages||[]).includes(x.value));
+ $('maxImpressions').value=['0','1','2','3','5','10'].includes(String(a.max_impressions))?String(a.max_impressions):'custom';
+ if($('maxImpressions').value==='custom')$('customCount').value=a.max_impressions;
+ $('duration').value=[4,6,8,10,12,15,20,30,45,60].includes(Number(a.display_duration_seconds))?String(a.display_duration_seconds):'custom';
+ if($('duration').value==='custom')$('customDuration').value=a.display_duration_seconds;
+ $('repeat').value=[0,15,60,360,720,1440].includes(Number(a.repeat_interval_minutes))?String(a.repeat_interval_minutes):'custom';
+ if($('repeat').value==='custom')$('customRepeat').value=a.repeat_interval_minutes;
+ const local=v=>v?new Date(new Date(v).getTime()-new Date(v).getTimezoneOffset()*60000).toISOString().slice(0,16):'';
+ $('startsAt').value=local(a.starts_at);$('endsAt').value=local(a.ends_at);
+ $('showTicker').checked=a.show_in_ticker;$('showCenter').checked=a.show_in_center;$('allowDismiss').checked=a.allow_dismiss;$('requireAck').checked=a.require_acknowledgement;$('isActive').checked=a.is_active;
+ $('linkUrl').value=a.link_url||'';$('linkLabel').value=a.link_label||'عرض التفاصيل';
+ $('formHeading').textContent='✎ تعديل الإعلان';$('saveBtn').textContent='حفظ التعديلات ←';$('cancelEdit').hidden=false;togglePanels();updatePreview();window.scrollTo({top:0,behavior:'smooth'});
+}
+async function load(){
+ $('refresh').disabled=true;status('listStatus','جاري تحديث البيانات...');
+ try{
+  rows=await rpc('admin_list_announcements');
+  const total=rows.length,active=rows.filter(a=>a.is_active&&new Date(a.starts_at)<=new Date()&&(!a.ends_at||new Date(a.ends_at)>new Date())).length;
+  $('statTotal').textContent=total;$('statActive').textContent=active;$('statViews').textContent=rows.reduce((n,a)=>n+Number(a.total_impressions||0),0);$('statClicks').textContent=rows.reduce((n,a)=>n+Number(a.total_clicks||0),0);
+  $('announcementList').innerHTML=rows.length?rows.map(a=>{
+   const live=a.is_active&&new Date(a.starts_at)<=new Date()&&(!a.ends_at||new Date(a.ends_at)>new Date());
+   const audience=a.target_type==='all'?'كل الطلاب':a.target_type==='classes'?(a.target_classes||[]).length+' صفوف':(a.target_student_ids||[]).length+' طلاب محددين';
+   const pages=(a.display_pages||[]).includes('*')?'كل الصفحات':(a.display_pages||[]).length+' صفحات محددة';
+   return '<article class="announcement-card" data-id="'+a.id+'"><div class="card-top"><div><div class="card-title">'+esc(a.title)+'</div><div class="card-msg">'+esc(a.message)+'</div></div><span class="badge '+(live?'':'off')+'">'+(live?'نشط':'متوقف / مجدول / منتهي')+'</span></div><div class="card-meta"><span>🎯 '+audience+'</span><span>📍 '+pages+'</span><span>👁 '+Number(a.total_impressions||0)+' ظهور</span><span>👤 '+Number(a.students_reached||0)+' طالب</span><span>↗ '+Number(a.total_clicks||0)+' نقرة</span><span>✓ '+Number(a.acknowledged_count||0)+' تأكيد</span><span>⏱ '+Number(a.max_impressions)===0?'غير محدود':Number(a.max_impressions)+' مرات'+'</span></div><div class="card-actions"><button class="btn" data-action="edit">تعديل</button><button class="btn" data-action="toggle">'+(a.is_active?'إيقاف مؤقت':'تفعيل')+'</button><button class="btn danger" data-action="delete">حذف نهائي</button></div></article>';
+  }).join(''):'<div class="empty">لا توجد إعلانات حتى الآن.<br>ابدأ بإنشاء أول إعلان للطلاب.</div>';
+  status('listStatus','تم تحديث القائمة بنجاح.');
+ }catch(e){status('listStatus','تعذر تحميل الإعلانات: '+e.message)}finally{$('refresh').disabled=false}
+}
+$('announcementForm').addEventListener('submit',async e=>{
+ e.preventDefault();const b=$('saveBtn');b.disabled=true;status('formStatus','جاري حفظ الإعلان بأمان...');
+ try{
+  const p=payload();if(p.target_type==='classes'&&!p.target_classes.length)throw Error('حدد صفًا دراسيًا واحدًا على الأقل.');
+  if(p.target_type==='students'&&!p.target_student_ids.length)throw Error('حدد طالبًا واحدًا على الأقل.');
+  if(p.display_scope==='selected_pages'&&!p.display_pages.length)throw Error('حدد صفحة واحدة على الأقل.');
+  if(!p.show_in_ticker&&!p.show_in_center)throw Error('اختر مكان عرض واحدًا على الأقل.');
+  await rpc('admin_save_announcement',{p_payload:p});status('formStatus','تم حفظ الإعلان بنجاح ✓');resetForm();await load();
+ }catch(e){status('formStatus','لم يتم الحفظ: '+e.message)}finally{b.disabled=false}
+});
+$('announcementList').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-action]');if(!b)return;const card=b.closest('[data-id]'),a=rows.find(x=>x.id===card.dataset.id);if(!a)return;
+ if(b.dataset.action==='edit'){if(a.target_type==='students'){await loadStudents()}fillForm(a);return}
+ if(b.dataset.action==='toggle'){b.disabled=true;try{await rpc('admin_set_announcement_active',{p_announcement_id:a.id,p_is_active:!a.is_active});await load()}catch(e){status('listStatus',e.message)}finally{b.disabled=false}return}
+ if(b.dataset.action==='delete'){if(!confirm('هل أنت متأكد من حذف الإعلان نهائيًا؟ سيتم حذف سجل ظهوره أيضًا.'))return;b.disabled=true;try{await rpc('admin_delete_announcement',{p_announcement_id:a.id});if(val('announcementId')===a.id)resetForm();await load()}catch(e){status('listStatus',e.message)}finally{b.disabled=false}}
+});
+$('refresh').addEventListener('click',load);$('cancelEdit').addEventListener('click',resetForm);$('loadStudents').addEventListener('click',loadStudents);
+$('studentPicker').addEventListener('change',()=>{$('selectedCount').textContent='تم تحديد '+selected('student').length+' طالب'});
+$('studentSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();loadStudents()}});
+document.querySelectorAll('input[name=target],input[name=scope]').forEach(x=>x.addEventListener('change',togglePanels));
+['maxImpressions','duration','repeat'].forEach(id=>$(id).addEventListener('change',togglePanels));
+['title','message'].forEach(id=>$(id).addEventListener('input',updatePreview));
+(async()=>{if(await authorize()){resetForm();await load()}})();
+})();
+</script>
+</body></html>
