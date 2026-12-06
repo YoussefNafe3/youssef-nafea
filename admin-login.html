@@ -1,45 +1,22 @@
-<!DOCTYPE html>
-<html lang="ar">
+<!doctype html>
+<html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<title>Admin Login</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="0;url=login.html">
+<title>تسجيل دخول الإدارة | د. يوسف نافع</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#081321;color:#eff7fb;font-family:Arial,sans-serif;text-align:center}
+main{padding:28px;max-width:520px;line-height:2}
+a{color:#72d8c3}
+</style>
 </head>
 <body>
-
-<h2>Admin Login 🔐</h2>
-
-<input id="pass" type="password" placeholder="Password">
-<button onclick="login()">Enter</button>
-
-<script>
-async function login(){
-
-  const pass = document.getElementById("pass").value;
-  const adminPassword = "youssef2003";
-
-  if(pass === adminPassword){
-
-    const ip = await fetch("https://api.ipify.org?format=json")
-      .then(r => r.json())
-      .then(d => d.ip);
-
-    const adminUser = {
-      id: "admin",
-      name: "Admin",
-      role: "admin",
-      loginTime: Date.now(),
-      ip: ip
-    };
-
-    localStorage.setItem("user", JSON.stringify(adminUser));
-
-    window.location.href = "admin.html";
-
-  } else {
-    alert("Wrong Password");
-  }
-}
-</script>
-
+<main>
+<h2>تم تحديث طريقة تسجيل دخول الإدارة</h2>
+<p>يرجى استخدام صفحة تسجيل الدخول الرئيسية. سيتم تحويلك إليها تلقائيًا.</p>
+<a href="login.html">الانتقال إلى تسجيل الدخول</a>
+</main>
+<script>window.location.replace('login.html');</script>
 </body>
 </html>
