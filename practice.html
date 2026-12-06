@@ -247,4 +247,5 @@ $("filters").querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{filter=
 (async()=>{if(!await gate())return;const light=localStorage.getItem("student-dashboard-theme")==="light";document.documentElement.dataset.theme=light?"light":"dark";$("theme").textContent=light?"☾":"☀";await loadSets();})();
 })();
 </script><script>(function(){try{var u=JSON.parse(localStorage.getItem("user")||"null");if(!u)return;var k="dashboard-card-seen:v1:"+String(u.id||u.phone||"student")+":practice";var old=JSON.parse(localStorage.getItem(k)||"null");var now=Date.now();if(!old||Number(old.timestamp)<now)localStorage.setItem(k,JSON.stringify({timestamp:now,id:""}));}catch(e){}})();</script>
+<script src="./ui-polish.js?v=2" defer></script>
 </body></html>
