@@ -51,7 +51,7 @@
  function loadAnnouncementCenter(){
   if(document.querySelector('script[data-yn-announcement-center]'))return;
   var script=document.createElement('script');
-  script.src='./announcement-center.js?v=2';
+  script.src='./announcement-center.js?v=3';
   script.defer=true;
   script.dataset.ynAnnouncementCenter='1';
   script.onerror=function(){console.warn('[Announcements] shared module could not be loaded');};
