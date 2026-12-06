@@ -71,7 +71,9 @@ function createShell(){
  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeCenter()});
 }
 function showCurrent(){
- clearTimeout(timer);if(closed||!queue.length){return}
+ clearTimeout(timer);
+ if(closed||!queue.length)return;
+ if(document.hidden){timer=setTimeout(showCurrent,1000);return;}
  if(index>=queue.length)index=0;
  var a=queue[index],type=TYPES[a.announcement_type]||TYPES.announcement;
  var html='<div class="yn-ann-item" data-ann-id="'+esc(a.id)+'"><span class="yn-ann-type">'+type.icon+' '+type.label+'</span><div class="yn-ann-copy"><strong>'+esc(a.title)+'</strong><span>'+esc(a.message)+'</span></div>'+(a.link_url?'<a class="yn-ann-link" href="'+esc(a.link_url)+'" data-ann-link="'+esc(a.id)+'">'+esc(a.link_label||'عرض التفاصيل')+'</a>':'')+'</div>';
@@ -80,7 +82,7 @@ function showCurrent(){
  var duration=Math.max(4,Math.min(120,Number(a.display_duration_seconds)||12))*1000;
  var displayStart=Date.now();
  timer=setTimeout(async function(){
-  if(Date.now()-displayStart>=duration-100){
+  if(Date.now()-displayStart>=duration-100 && !document.hidden && !document.getElementById('yn-ann-root').hidden){
    try{
     var out=await rpc('student_record_announcement_impression',{p_announcement_id:a.id,p_page:PAGE,p_display_token:token});
     if(!out.error&&out.data?.recorded){
@@ -91,8 +93,8 @@ function showCurrent(){
    }catch(e){console.warn('[Announcements] impression not recorded',e)}
   }
   index=(index+1)%Math.max(queue.length,1);
-  if(Date.now()-displayStart>=duration-100)await load();
-  else showCurrent();
+  updateQueue();
+  if(queue.length)showCurrent();
  },duration);
 }
 function updateQueue(){
@@ -148,6 +150,6 @@ document.addEventListener('click',async function(e){
  if(ack){ack.disabled=true;var r=await rpc('student_acknowledge_announcement',{p_announcement_id:ack.dataset.annAck});if(r.error||!r.data?.success){ack.disabled=false;return}var a=items.find(x=>x.id===ack.dataset.annAck);if(a)a.acknowledged_at=new Date().toISOString();ack.remove();openCenter();return}
  if(dismiss){dismiss.disabled=true;var d=await rpc('student_dismiss_announcement',{p_announcement_id:dismiss.dataset.annDismiss});if(d.error||!d.data?.success){dismiss.disabled=false;return}var item=items.find(x=>x.id===dismiss.dataset.annDismiss);if(item){item.dismissed_at=new Date().toISOString();item.can_show_in_ticker=false;}items=items.filter(x=>x.id!==dismiss.dataset.annDismiss||x.show_in_center);openCenter();updateQueue();}
 });
-function start(){injectStyle();createShell();load();document.addEventListener('visibilitychange',function(){if(!document.hidden)load()});setInterval(load,60000)}
+function start(){injectStyle();createShell();load();document.addEventListener('visibilitychange',function(){if(!document.hidden){load();showCurrent()}});setInterval(load,60000)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
