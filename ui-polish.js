@@ -46,6 +46,19 @@
   }
  }
  initImageOptimization();
+ // Shared announcement center. The module performs its own authenticated-student
+ // check and is inert on public/admin screens without a student session.
+ function loadAnnouncementCenter(){
+  if(document.querySelector('script[data-yn-announcement-center]'))return;
+  var script=document.createElement('script');
+  script.src='./announcement-center.js?v=2';
+  script.defer=true;
+  script.dataset.ynAnnouncementCenter='1';
+  script.onerror=function(){console.warn('[Announcements] shared module could not be loaded');};
+  document.head.appendChild(script);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadAnnouncementCenter,{once:true});
+ else loadAnnouncementCenter();
  if(reduced){window.showPlatformToast=window.showPlatformToast||function(){};return;}
  var observer=('IntersectionObserver' in window)?new IntersectionObserver(function(entries){entries.forEach(function(entry){if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target);}});},{threshold:.06,rootMargin:'0px 0px -24px 0px'}):null;
  function init(){
