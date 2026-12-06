@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>التحكم في التأثير الشتوي | د. يوسف نافع</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#081321;--panel:#102237;--line:#ffffff19;--text:#eff7fb;--muted:#9bb0c4;--mint:#72d8c3;--gold:#d8bd7a}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 8% 0,#3c8b801c,transparent 35%),linear-gradient(145deg,#07111e,#0d1d2e 55%,#081321);color:var(--text);font-family:Cairo,Arial,sans-serif}.shell{max-width:1000px;margin:auto;padding:26px 16px 55px}.top,.panel,.preview{border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,#142a40ed,#0c1c2ded);box-shadow:0 18px 50px #0003}.top{padding:23px;display:flex;justify-content:space-between;align-items:center;gap:14px;position:relative;overflow:hidden}.top:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,var(--mint),var(--gold),transparent)}.kicker{font-size:10px;letter-spacing:2px;color:var(--mint);font-weight:900}.top h1{font-size:clamp(21px,4vw,30px);margin:5px 0}.top p{font-size:12px;color:var(--muted);margin:0}.btn{border:1px solid var(--line);border-radius:11px;padding:10px 14px;background:#ffffff09;color:var(--text);font:800 12px Cairo;text-decoration:none;cursor:pointer}.btn.primary{background:linear-gradient(120deg,#347d78,#24635f);border-color:#72d8c355}.panel{padding:22px;margin-top:17px}.panel h2{font-size:17px;margin:0 0 4px}.hint{font-size:11px;color:var(--muted);line-height:1.9}.master{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:17px;border:1px solid #72d8c333;border-radius:15px;background:linear-gradient(110deg,#72d8c310,#d8bd7a08);margin-top:18px}.master strong{display:block;font-size:14px}.master small{font-size:10px;color:var(--muted)}.switch{position:relative;width:58px;height:32px;flex:0 0 auto}.switch input{opacity:0;width:0;height:0}.slider{position:absolute;inset:0;border-radius:30px;background:#34475a;cursor:pointer;transition:.25s}.slider:before{content:"";position:absolute;width:24px;height:24px;right:4px;top:4px;border-radius:50%;background:white;transition:.25s;box-shadow:0 2px 7px #0005}.switch input:checked+.slider{background:#299b85}.switch input:checked+.slider:before{transform:translateX(-26px)}.controls{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}.control{padding:17px;border:1px solid var(--line);border-radius:15px;background:#ffffff05}.control-head{display:flex;justify-content:space-between;gap:10px;align-items:center}.control label{font-size:12px;font-weight:900}.value{font-size:12px;color:var(--gold);font-weight:900;direction:ltr}.control input[type=range]{width:100%;margin:18px 0 9px;accent-color:#72d8c3;cursor:pointer}.scale{display:flex;justify-content:space-between;color:#8299ad;font-size:9px}.actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:17px}.preview{padding:20px;margin-top:17px;min-height:160px;position:relative;overflow:hidden}.preview h3{margin:0 0 5px;font-size:14px}.preview p{margin:0;color:var(--muted);font-size:11px}.preview-sky{position:absolute;inset:0;pointer-events:none;overflow:hidden}.preview-flake{position:absolute;top:-22px;color:#e8f7ff;text-shadow:0 0 9px #a7e4ff;animation:fall linear infinite;opacity:.75;font-size:17px}@keyframes fall{to{transform:translate3d(25px,210px,0) rotate(180deg)}}.status{font-size:11px;color:var(--gold);min-height:22px;margin-top:12px}.note{font-size:10px;color:#849cb0;line-height:1.9;margin-top:13px}.disabled-state{opacity:.42;filter:saturate(.6);pointer-events:none}@media(max-width:650px){.shell{padding:12px 10px 35px}.top{align-items:flex-start;flex-direction:column;padding:18px}.panel{padding:15px}.controls{grid-template-columns:1fr}.master{align-items:flex-start}}
+</style>
+</head>
+<body><main class="shell">
+<header class="top"><div><span class="kicker">SEASONAL EXPERIENCE / ADMIN</span><h1>❄️ التحكم في التأثير الشتوي</h1><p>تحكم في تشغيل تساقط الثلج وقوة الإضاءة وكثافة الرقاقات على صفحات الطلاب.</p></div><a class="btn" href="admin.html">← لوحة الإدارة</a></header>
+<section class="panel">
+<h2>إعدادات العرض الشتوي</h2><div class="hint">التغييرات تُحفظ مركزيًا وتُطبّق على الطلاب في صفحات المنصة دون الحاجة لتحديث ملفات الموقع.</div>
+<div class="master"><div><strong>تفعيل تساقط الثلج للطلاب</strong><small>يمكنك إيقاف التأثير أو تشغيله في أي وقت.</small></div><label class="switch" aria-label="تفعيل التأثير الشتوي"><input id="enabled" type="checkbox" checked><span class="slider"></span></label></div>
+<div id="controls" class="controls">
+<div class="control"><div class="control-head"><label for="brightness">إضاءة رقاقات الثلج</label><output class="value" id="brightnessValue">85%</output></div><input id="brightness" type="range" min="10" max="150" step="5" value="85"><div class="scale"><span>هادئة جدًا 10%</span><span>لامعة 150%</span></div></div>
+<div class="control"><div class="control-head"><label for="density">كثافة تساقط الثلج</label><output class="value" id="densityValue">100%</output></div><input id="density" type="range" min="25" max="200" step="5" value="100"><div class="scale"><span>خفيف 25%</span><span>كثيف 200%</span></div></div>
+</div>
+<div class="actions"><button class="btn" id="reload" type="button">↻ استعادة الإعدادات المحفوظة</button><button class="btn primary" id="save" type="button">حفظ وتطبيق الإعدادات</button></div>
+<div class="status" id="status" role="status" aria-live="polite">جاري التحقق من صلاحية الإدارة...</div>
+<div class="note">ملحوظة: الإعدادات لا تؤثر على سرعة المنصة أو محتوى الصفحات. التأثير يتوقف تلقائيًا عند إخفاء علامة التبويب، ويراعي إعداد تقليل الحركة في الجهاز.</div>
+</section>
+<section class="preview"><div class="preview-sky" aria-hidden="true" id="previewSky"></div><h3>معاينة تقريبية للتأثير</h3><p>ستظهر الرقاقات الفعلية فوق صفحات الطلاب وفق الإضاءة والكثافة المحددتين.</p></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+'use strict';
+const URL='https://nhdowqzecpwmkunczodl.supabase.co';
+const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5oZG93cXplY3B3bWt1bmN6b2RsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA2MDAyNTUsImV4cCI6MjA5NjE3NjI1NX0.Tdfx0e610t059HG1QZVtsqO_UIppi8Axd02fU6jqqTo';
+const db=supabase.createClient(URL,KEY),$=id=>document.getElementById(id);
+let authorized=false;
+function status(t){$('status').textContent=t}
+function render(){ $('brightnessValue').textContent=$('brightness').value+'%';$('densityValue').textContent=$('density').value+'%';$('controls').classList.toggle('disabled-state',!$('enabled').checked); }
+function preview(){const host=$('previewSky');host.innerHTML='';const n=Math.round(Number($('density').value)/100*18);for(let i=0;i<n;i++){const f=document.createElement('span');f.className='preview-flake';f.textContent='❄';f.style.left=(i*97%100)+'%';f.style.animationDuration=(4+(i%7)*.8)+'s';f.style.animationDelay=(-i*.55)+'s';f.style.fontSize=(11+(i%4)*4)+'px';f.style.opacity=Math.min(1,Number($('brightness').value)/100*.7);host.appendChild(f);}}
+async function load(){const {data,error}=await db.rpc('admin_get_winter_effect_settings');if(error)throw error;$('enabled').checked=data.is_enabled!==false;$('brightness').value=Math.round(Number(data.brightness??.85)*100);$('density').value=Math.round(Number(data.density??1)*100);render();preview();status('تم تحميل الإعدادات المحفوظة.');}
+async function init(){
+ try{
+ const {data:{user},error}=await db.auth.getUser();if(error||!user?.email){location.replace('login.html');return;}
+ const phone=String(user.email).split('@')[0],{data:profile,error:pe}=await db.from('students').select('role').eq('phone',phone).maybeSingle();
+ if(pe||String(profile?.role||'').toLowerCase()!=='admin'){location.replace('dashboard.html');return;}
+ const {data:access,error:ae}=await db.rpc('admin_get_my_access');if(ae||!access?.success){location.replace('login.html');return;}
+ if(access.is_owner!==true&&access.permissions?.announcements!==true){document.querySelector('.shell').innerHTML='<section class="panel"><h2>لا تملك صلاحية التحكم في التأثير الشتوي</h2><a class="btn" href="admin.html">العودة للوحة الإدارة</a></section>';return;}
+ authorized=true;await load();
+ }catch(e){status('تعذر تحميل الإعدادات: '+(e.message||e));}
+}
+$('brightness').addEventListener('input',()=>{render();preview()});$('density').addEventListener('input',()=>{render();preview()});$('enabled').addEventListener('change',render);
+$('reload').addEventListener('click',async()=>{if(!authorized)return;try{await load()}catch(e){status('تعذر استعادة الإعدادات: '+e.message)}});
+$('save').addEventListener('click',async()=>{if(!authorized)return;const b=$('save');b.disabled=true;status('جاري حفظ الإعدادات وتطبيقها...');try{const {data,error}=await db.rpc('admin_save_winter_effect_settings',{p_is_enabled:$('enabled').checked,p_brightness:Number($('brightness').value)/100,p_density:Number($('density').value)/100});if(error)throw error;if(!data?.success)throw Error('لم يؤكد الخادم حفظ الإعدادات');status('تم الحفظ بنجاح ✓ سيُحدّث التأثير لدى الطلاب تلقائيًا خلال لحظات.');}catch(e){status('فشل حفظ الإعدادات: '+(e.message||e))}finally{b.disabled=false}});
+render();preview();init();
+})();
+</script>
+</body></html>
