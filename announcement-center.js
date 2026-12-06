@@ -120,13 +120,19 @@ async function load(){
   db=window.__ynAnnouncementClient||window.supabase.createClient(URL,KEY);
   window.__ynAnnouncementClient=db;
   var sessionResult=await db.auth.getSession(),session=sessionResult.data?.session;
-  if(!session)return;
+  if(!session){document.getElementById('yn-ann-root')?.remove();document.getElementById('yn-ann-center')?.remove();document.getElementById('yn-ann-modal')?.remove();return;}
+  var phone=String(session.user?.email||'').split('@')[0];
+  var profileResult=await db.from('students').select('role,activated,archived_at').eq('phone',phone).maybeSingle();
+  if(profileResult.error||!profileResult.data||String(profileResult.data.role||'student').toLowerCase()==='admin'||profileResult.data.activated!==true||profileResult.data.archived_at){
+   document.getElementById('yn-ann-root')?.remove();document.getElementById('yn-ann-center')?.remove();document.getElementById('yn-ann-modal')?.remove();return;
+  }
   var {data,error}=await rpc('student_list_announcements',{p_page:PAGE});
   if(error)throw error;
   items=Array.isArray(data)?data:[];
   var activeCenter=items.filter(function(a){return a.show_in_center===true});
   var count=activeCenter.filter(function(a){return !a.acknowledged_at&&!a.dismissed_at}).length;
   var badge=document.getElementById('yn-ann-count');badge.textContent=count>99?'99+':String(count);badge.hidden=count<1;
+  var centerButton=document.getElementById('yn-ann-center');if(centerButton)centerButton.hidden=!activeCenter.length;
   updateQueue();
  }catch(e){console.warn('[Announcements] load failed:',e.message||e)}
  finally{loading=false}
