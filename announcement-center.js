@@ -37,6 +37,10 @@ function injectStyle(){
 '.yn-ann-tool:hover{transform:translateY(-2px);border-color:rgba(105,210,194,.4);background:rgba(105,210,194,.1)}'+
 '.yn-ann-count{position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;padding:0 4px;display:grid;place-items:center;border-radius:20px;background:#d8bd7a;color:#172332;font:900 9px Arial}'+
 '#yn-ann-root[hidden]{display:none!important}'+
+'#yn-ann-center{position:fixed;z-index:9998;inset:auto 18px 18px auto;width:52px;height:52px;display:grid;place-items:center;border:1px solid rgba(105,210,194,.4);border-radius:17px;background:linear-gradient(145deg,#193a4b,#102536);color:#eafffa;box-shadow:0 12px 32px rgba(0,0,0,.28),0 0 0 5px rgba(85,198,177,.07);font-size:21px;cursor:pointer;transition:transform .22s,box-shadow .22s}'+
+'#yn-ann-center:hover{transform:translateY(-3px);box-shadow:0 17px 36px rgba(0,0,0,.34),0 0 0 7px rgba(85,198,177,.1)}'+
+'#yn-ann-center .yn-ann-count{position:absolute;inset:-5px -5px auto auto;min-width:19px;height:19px;padding:0 4px;display:grid;place-items:center;border:2px solid #102536;border-radius:999px;background:#e2bf73;color:#172638;font:900 9px Arial}'+
+'#yn-ann-center .yn-ann-count[hidden]{display:none!important}'+
 '.yn-ann-modal{position:fixed;inset:0;z-index:100000;background:rgba(2,8,18,.72);backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:18px;direction:rtl;font-family:Cairo,Arial,sans-serif}'+
 '.yn-ann-modal.open{display:flex;animation:ynAnnFade .22s ease both}'+
 '.yn-ann-dialog{width:min(690px,100%);max-height:min(82vh,760px);overflow:auto;border:1px solid rgba(105,210,194,.22);border-radius:23px;background:linear-gradient(145deg,#14243a,#0c1728);box-shadow:0 30px 100px rgba(0,0,0,.45);color:#f4f7fb;padding:22px}'+
@@ -52,14 +56,15 @@ function injectStyle(){
 '.yn-ann-empty{padding:28px 15px;text-align:center;color:#9db0c4;border:1px dashed rgba(255,255,255,.16);border-radius:14px;font-size:12px;line-height:2}'+
 '.yn-ann-ack{color:#f4d991;border-color:rgba(216,189,122,.3);background:rgba(216,189,122,.08)}'+
 '@keyframes ynAnnEnter{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:none}}@keyframes ynAnnFade{from{opacity:0}to{opacity:1}}@keyframes ynAnnPulse{50%{box-shadow:0 0 0 7px rgba(105,223,184,.04),0 0 16px #69dfb8}}'+
-'@media(max-width:650px){#yn-ann-root{width:calc(100% - 20px);margin:9px auto 13px}#yn-ann-ticker{min-height:54px;border-radius:14px}.yn-ann-brand{padding:0 11px;font-size:10px;gap:7px}.yn-ann-track{padding:0 9px}.yn-ann-item{gap:7px}.yn-ann-copy{display:grid;gap:1px}.yn-ann-copy strong{font-size:11px}.yn-ann-copy span{font-size:10px}.yn-ann-type{font-size:9px;padding:3px 6px}.yn-ann-link{display:none}.yn-ann-tools{padding:0 7px;gap:4px}.yn-ann-tool{width:30px;height:30px}.yn-ann-dialog{padding:15px;border-radius:18px}.yn-ann-modal-head h3{font-size:16px}}'+
-'@media(prefers-reduced-motion:reduce){.yn-ann-live{animation:none}.yn-ann-item,.yn-ann-modal.open,.yn-ann-history-card{animation:none}}';
+'@media(max-width:650px){#yn-ann-root{width:calc(100% - 20px);margin:9px auto 13px}#yn-ann-ticker{min-height:54px;border-radius:14px}.yn-ann-brand{padding:0 11px;font-size:10px;gap:7px}.yn-ann-track{padding:0 9px}.yn-ann-item{gap:7px}.yn-ann-copy{display:grid;gap:1px}.yn-ann-copy strong{font-size:11px}.yn-ann-copy span{font-size:10px}.yn-ann-type{font-size:9px;padding:3px 6px}.yn-ann-link{display:none}.yn-ann-tools{padding:0 7px;gap:4px}.yn-ann-tool{width:30px;height:30px}.yn-ann-dialog{padding:15px;border-radius:18px}.yn-ann-modal-head h3{font-size:16px}#yn-ann-center{inset:auto 12px 12px auto;width:47px;height:47px;border-radius:15px}}'+
+'@media(prefers-reduced-motion:reduce){.yn-ann-live{animation:none}.yn-ann-item,.yn-ann-modal.open,.yn-ann-history-card{animation:none}#yn-ann-center{transition:none}}';
  document.head.appendChild(s);
 }
 function createShell(){
  if(document.getElementById('yn-ann-root'))return;
  var root=document.createElement('section');root.id='yn-ann-root';root.hidden=true;root.setAttribute('aria-label','إعلانات المنصة');
- root.innerHTML='<div id="yn-ann-ticker"><div class="yn-ann-brand"><i class="yn-ann-live"></i><span>أخبار المنصة</span></div><div class="yn-ann-track" id="yn-ann-track" aria-live="polite"></div><div class="yn-ann-tools"><button class="yn-ann-tool" id="yn-ann-pause" type="button" aria-label="إيقاف الحركة مؤقتًا" title="إيقاف مؤقت">Ⅱ</button><button class="yn-ann-tool" id="yn-ann-center" type="button" aria-label="مركز الإعلانات" title="مركز الإعلانات">♧<b class="yn-ann-count" id="yn-ann-count" hidden>0</b></button></div></div>';
+ root.innerHTML='<div id="yn-ann-ticker"><div class="yn-ann-brand"><i class="yn-ann-live"></i><span>أخبار المنصة</span></div><div class="yn-ann-track" id="yn-ann-track" aria-live="polite"></div><div class="yn-ann-tools"><button class="yn-ann-tool" id="yn-ann-pause" type="button" aria-label="إيقاف الحركة مؤقتًا" title="إيقاف مؤقت">Ⅱ</button></div></div>';
+ var centerButton=document.createElement('button');centerButton.id='yn-ann-center';centerButton.type='button';centerButton.setAttribute('aria-label','مركز الإعلانات');centerButton.title='مركز الإعلانات';centerButton.innerHTML='♧<b class="yn-ann-count" id="yn-ann-count" hidden>0</b>';document.body.appendChild(centerButton);
  var anchor=document.querySelector('header')||document.querySelector('.topbar')||document.querySelector('main')||document.body;
  if(anchor===document.body){document.body.insertBefore(root,document.body.firstChild)}else{anchor.insertAdjacentElement('afterend',root)}
  var modalEl=document.createElement('div');modalEl.className='yn-ann-modal';modalEl.id='yn-ann-modal';modalEl.innerHTML='<div class="yn-ann-dialog" role="dialog" aria-modal="true" aria-labelledby="yn-ann-modal-title"><div class="yn-ann-modal-head"><div><h3 id="yn-ann-modal-title">مركز الإعلانات</h3><p>كل ما تريد معرفته عن أخبار المنصة وتنبيهاتها</p></div><button class="yn-ann-close" type="button" aria-label="إغلاق">×</button></div><div class="yn-ann-history" id="yn-ann-history"></div></div>';
@@ -99,6 +104,7 @@ function showCurrent(){
    index=0;
   }
   updateQueue();
+  if(queue.length)showCurrent();
  },duration);
 }
 function updateQueue(){
@@ -125,18 +131,13 @@ async function load(){
   window.__ynAnnouncementClient=db;
   var sessionResult=await db.auth.getSession(),session=sessionResult.data?.session;
   if(!session){document.getElementById('yn-ann-root')?.remove();document.getElementById('yn-ann-center')?.remove();document.getElementById('yn-ann-modal')?.remove();return;}
-  var phone=String(session.user?.email||'').split('@')[0];
-  var profileResult=await db.from('students').select('role,activated,archived_at').eq('phone',phone).maybeSingle();
-  if(profileResult.error||!profileResult.data||String(profileResult.data.role||'student').toLowerCase()==='admin'||profileResult.data.activated!==true||profileResult.data.archived_at){
-   document.getElementById('yn-ann-root')?.remove();document.getElementById('yn-ann-center')?.remove();document.getElementById('yn-ann-modal')?.remove();return;
-  }
   var {data,error}=await rpc('student_list_announcements',{p_page:PAGE});
   if(error)throw error;
   items=Array.isArray(data)?data:[];
   var activeCenter=items.filter(function(a){return a.show_in_center===true});
   var count=activeCenter.filter(function(a){return !a.acknowledged_at&&!a.dismissed_at}).length;
-  var badge=document.getElementById('yn-ann-count');badge.textContent=count>99?'99+':String(count);badge.hidden=count<1;
   var centerButton=document.getElementById('yn-ann-center');if(centerButton)centerButton.hidden=!activeCenter.length;
+  var badge=document.getElementById('yn-ann-count');badge.textContent=count>99?'99+':String(count);badge.hidden=count<1;
   updateQueue();
  }catch(e){console.warn('[Announcements] load failed:',e.message||e)}
  finally{loading=false}
