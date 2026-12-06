@@ -443,10 +443,12 @@ begin
       on s.announcement_id = a.id and s.student_id = v_student_id
     where
       (
-        (a.show_in_center is true and (
-          s.student_id is not null
-          or (a.is_active is true and a.starts_at <= now() and (a.ends_at is null or a.ends_at > now()))
-        ))
+        (a.show_in_center is true
+          and (a.display_pages @> array['*']::text[] or a.display_pages @> array[v_page]::text[])
+          and (
+            s.student_id is not null
+            or (a.is_active is true and a.starts_at <= now() and (a.ends_at is null or a.ends_at > now()))
+          ))
         or
         (a.show_in_ticker is true and a.is_active is true
           and a.starts_at <= now() and (a.ends_at is null or a.ends_at > now())
