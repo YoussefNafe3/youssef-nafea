@@ -46,6 +46,20 @@
   }
  }
  initImageOptimization();
+ // Restrained seasonal snowfall on student content pages only (never admin/login).
+ function loadWinterSnow(){
+  if(document.querySelector('script[data-yn-winter-snow]'))return;
+  var page=(location.pathname.split('/').pop()||'index.html').toLowerCase();
+  var studentPages=['dashboard.html','courses.html','videos.html','practice.html','online-exams.html','results.html','files.html','booking.html','physics-surprise.html'];
+  if(studentPages.indexOf(page)===-1)return;
+  var script=document.createElement('script');
+  script.src='./winter-snow.js?v=1';script.defer=true;script.dataset.ynWinterSnow='1';
+  script.onerror=function(){console.warn('[Winter] snowfall effect could not be loaded');};
+  document.head.appendChild(script);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadWinterSnow,{once:true});
+ else loadWinterSnow();
+
  // Shared announcement center. The module performs its own authenticated-student
  // check and is inert on public/admin screens without a student session.
  function loadAnnouncementCenter(){
