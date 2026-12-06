@@ -92,9 +92,13 @@ function showCurrent(){
     }
    }catch(e){console.warn('[Announcements] impression not recorded',e)}
   }
-  index=(index+1)%Math.max(queue.length,1);
+  if(a.can_show_in_ticker){
+   var currentIndex=queue.findIndex(function(item){return item.id===a.id;});
+   index=currentIndex>=0?(currentIndex+1)%queue.length:0;
+  }else{
+   index=0;
+  }
   updateQueue();
-  if(queue.length)showCurrent();
  },duration);
 }
 function updateQueue(){
