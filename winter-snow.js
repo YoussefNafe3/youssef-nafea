@@ -19,7 +19,7 @@
  var ctx=canvas.getContext('2d',{alpha:true,desynchronized:true});
  if(!ctx){canvas.remove();return;}
 
- var width=0,height=0,flakes=[],raf=0,lastFrame=0,elapsed=0,lastBurst=0;
+ var width=0,height=0,flakes=[],raf=0,lastFrame=0,elapsed=0,lastBurst=0,settings={is_enabled:true,brightness:0.85,density:1};
  var burstDuration=4200;
  var steadyCount=lowPower?6:(mobile?10:18);
  var burstCount=lowPower?14:(mobile?25:48);
@@ -27,7 +27,7 @@
  try{lastBurst=Number(sessionStorage.getItem('yn_winter_burst_at')||0);}catch(e){}
  if(lastBurst&&Date.now()-lastBurst<10*60*1000)burst=false;
  else{try{sessionStorage.setItem('yn_winter_burst_at',String(Date.now()));}catch(e){}}
- var target=burst?burstCount:steadyCount;
+ var target=burst?burstCount:steadyCount;var density=1,brightness=.85,settingsTimer=0;
  var colors=['#ffffff','#e9f7ff','#d9f1ff','#c9e9ff'];
  function resize(){
   width=Math.max(1,window.innerWidth);height=Math.max(1,window.innerHeight);
@@ -47,7 +47,7 @@
  function drawCrystal(f){
   var s=f.size,arm=s*0.48;
   ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.rotation);
-  ctx.globalAlpha=f.alpha*f.depth;
+  ctx.globalAlpha=Math.min(1,f.alpha*f.depth*brightness);
   ctx.strokeStyle=f.color;ctx.lineWidth=Math.max(.65,s*.075);ctx.lineCap='round';ctx.lineJoin='round';
   ctx.shadowColor='#b9e7ff';ctx.shadowBlur=f.glow;
   // Five elegant crystalline arms with tiny split branches.
@@ -85,9 +85,14 @@
   }
   raf=requestAnimationFrame(frame);
  }
- function start(){resize();if(!raf)raf=requestAnimationFrame(frame);}
- function stop(){if(raf)cancelAnimationFrame(raf);raf=0;lastFrame=0;}
+ function start(){if(!settings.is_enabled){stop();canvas.style.display='none';return;}canvas.style.display='block';resize();if(!raf)raf=requestAnimationFrame(frame);}
+ function stop(){if(raf)cancelAnimationFrame(raf);raf=0;lastFrame=0;ctx.clearRect(0,0,width,height);}
+ function applySettings(next){if(!next)return;settings.is_enabled=next.is_enabled!==false;brightness=Math.max(.1,Math.min(1.5,Number(next.brightness)||.85));density=Math.max(.25,Math.min(2,Number(next.density)||1));steadyCount=Math.max(3,Math.round((lowPower?6:(mobile?10:18))*density));burstCount=Math.max(7,Math.round((lowPower?14:(mobile?25:48))*density));if(!settings.is_enabled){stop();canvas.style.display='none';return;}var desired=burst?burstCount:steadyCount;while(flakes.length<desired)flakes.push(makeFlake(true));while(flakes.length>desired)flakes.pop();start();}
+ async function refreshSettings(){try{var result=await db.rpc('student_get_winter_effect_settings');if(!result.error&&result.data)applySettings(result.data);}catch(e){console.warn('[Winter] settings refresh failed',e);}}
+ function scheduleSettingsRefresh(){if(settingsTimer)clearInterval(settingsTimer);settingsTimer=setInterval(refreshSettings,60000);}
  window.addEventListener('resize',resize,{passive:true});
  document.addEventListener('visibilitychange',function(){if(document.hidden)stop();else start();});
- start();
+ var client=window.__ynAnnouncementClient||window.supabaseClient||window.supabase;
+ if(client&&typeof client.rpc==='function')db=client;else if(window.supabase&&typeof window.supabase.createClient==='function'){try{db=window.supabase.createClient('https://nhdowqzecpwmkunczodl.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5oZG93cXplY3B3bWt1bmN6b2RsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA2MDAyNTUsImV4cCI6MjA5NjE3NjI1NX0.Tdfx0e610t059HG1QZVtsqO_UIppi8Axd02fU6jqqTo');}catch(e){}}
+ start();if(db&&typeof db.rpc==='function'){refreshSettings();scheduleSettingsRefresh();}
 })();
