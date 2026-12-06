@@ -20,7 +20,22 @@ a{color:inherit}.shell{max-width:1500px;margin:auto;padding:25px clamp(12px,3vw,
 .inline{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.inline>*{flex:1}.subtle{font-size:10px;color:var(--muted);line-height:1.8}
 #studentPicker{max-height:170px;overflow:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:9px}
 .student-option{display:flex;align-items:center;gap:7px;padding:7px 9px;border:1px solid #ffffff12;border-radius:9px;font-size:10px;color:#dbe8f0}.student-option input{accent-color:#72d8c3}
-.list{display:grid;gap:10px}.announcement-card{padding:14px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(135deg,#152a3eaa,#0c1b2caa);animation:rise .35s ease both}.card-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.card-title{font-size:13px;font-weight:900}.card-msg{font-size:11px;color:#b8c9d8;line-height:1.8;margin:6px 0}.badge{display:inline-flex;padding:4px 8px;border-radius:20px;font-size:9px;font-weight:900;background:#72d8c31a;color:#a8f1e2;border:1px solid #72d8c333}.badge.off{background:#ff82901a;color:#ffadb5;border-color:#ff829033}.card-meta{display:flex;gap:7px;flex-wrap:wrap;font-size:9px;color:#91a7bb}.card-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}.card-actions button{font:800 10px Cairo;padding:7px 10px}
+.list-toolbar{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:8px;margin:0 0 12px}
+.list-toolbar input,.list-toolbar select{width:100%;border:1px solid #ffffff19;border-radius:10px;padding:10px 12px;background:#071523;color:var(--text);font:12px Cairo;outline:none}
+.list-toolbar input:focus,.list-toolbar select:focus{border-color:#72d8c388;box-shadow:0 0 0 3px #72d8c31a}
+.announcement-card{padding:16px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(135deg,#152a3eaa,#0c1b2caa);animation:rise .35s ease both}
+.card-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.card-title{font-size:14px;font-weight:900}.card-msg{font-size:11px;color:#b8c9d8;line-height:1.9;margin:6px 0;white-space:pre-wrap}
+.badge{display:inline-flex;white-space:nowrap;padding:4px 9px;border-radius:20px;font-size:9px;font-weight:900;background:#72d8c31a;color:#a8f1e2;border:1px solid #72d8c333}
+.badge.off{background:#ff82901a;color:#ffadb5;border-color:#ff829033}
+.badge.scheduled{background:#d8bd7a18;color:#f0d99b;border-color:#d8bd7a44}
+.card-meta{display:flex;gap:7px;flex-wrap:wrap;font-size:10px;color:#a9bdce;margin-top:11px}
+.card-meta span{padding:5px 8px;border:1px solid #ffffff10;border-radius:8px;background:#ffffff05}
+.card-dates{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px;color:#879fb5;font-size:10px}
+.card-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px;padding-top:11px;border-top:1px solid #ffffff12}
+.card-actions button{font:800 10px Cairo;padding:8px 11px}
+.card-actions .btn.focus{border-color:#72d8c355;color:#b8f1e6;background:#72d8c30d}
+@media(max-width:580px){.list-toolbar{grid-template-columns:1fr}.card-top{align-items:flex-start}.card-actions .btn{flex:1}}.announcement-card{padding:14px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(135deg,#152a3eaa,#0c1b2caa);animation:rise .35s ease both}.card-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.card-title{font-size:13px;font-weight:900}.card-msg{font-size:11px;color:#b8c9d8;line-height:1.8;margin:6px 0}.badge{display:inline-flex;padding:4px 8px;border-radius:20px;font-size:9px;font-weight:900;background:#72d8c31a;color:#a8f1e2;border:1px solid #72d8c333}.badge.off{background:#ff82901a;color:#ffadb5;border-color:#ff829033}.card-meta{display:flex;gap:7px;flex-wrap:wrap;font-size:9px;color:#91a7bb}.card-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}.card-actions button{font:800 10px Cairo;padding:7px 10px}
 .status{min-height:22px;margin-top:9px;font-size:11px;color:var(--gold)}.empty{padding:28px 10px;text-align:center;border:1px dashed #ffffff22;border-radius:13px;color:var(--muted);font-size:11px;line-height:2}
 .preview{padding:13px;border:1px solid #72d8c333;border-radius:14px;background:linear-gradient(120deg,#112c3c,#102337);margin-top:14px}.preview small{color:var(--mint);font-size:9px;font-weight:900}.preview strong{display:block;font-size:12px;margin:5px 0}.preview span{font-size:10px;color:#c0d0dd}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -70,7 +85,7 @@ a{color:inherit}.shell{max-width:1500px;margin:auto;padding:25px clamp(12px,3vw,
 <div class="preview"><small>معاينة مباشرة — شريط الأخبار</small><strong id="previewTitle">عنوان الإعلان يظهر هنا</strong><span id="previewMessage">وسيظهر نص الإعلان داخل الشريط بهذه الطريقة.</span></div>
 <div class="status" id="formStatus" role="status" aria-live="polite"></div>
 </section>
-<section class="panel"><div class="panel-head"><div><h2>الإعلانات وسجل الأداء</h2><div class="hint">تحكم في التفعيل، التعديل، والحذف مع متابعة وصول كل إعلان.</div></div></div><div class="list" id="announcementList"><div class="empty">جاري تحميل الإعلانات...</div></div><div class="status" id="listStatus" role="status"></div></section>
+<section class="panel"><div class="panel-head"><div><h2>الإعلانات وسجل الأداء</h2><div class="hint">تحكم في التفعيل، التعديل، والحذف مع متابعة وصول كل إعلان.</div></div></div><div class="list-toolbar"><input id="announcementSearch" type="search" placeholder="ابحث بعنوان الإعلان أو نصه..." aria-label="بحث في الإعلانات"><select id="announcementFilter" aria-label="تصفية الإعلانات"><option value="all">كل الإعلانات</option><option value="active">النشطة الآن</option><option value="scheduled">المجدولة</option><option value="paused">المتوقفة</option><option value="expired">المنتهية</option></select></div><div class="list" id="announcementList"><div class="empty">جاري تحميل الإعلانات...</div></div><div class="status" id="listStatus" role="status"></div></section>
 </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -174,20 +189,38 @@ function fillForm(a){
  $('linkUrl').value=a.link_url||'';$('linkLabel').value=a.link_label||'عرض التفاصيل';
  $('formHeading').textContent='✎ تعديل الإعلان';$('saveBtn').textContent='حفظ التعديلات ←';$('cancelEdit').hidden=false;togglePanels();updatePreview();window.scrollTo({top:0,behavior:'smooth'});
 }
+function announcementStatus(a){
+ const now=Date.now(),start=new Date(a.starts_at).getTime(),end=a.ends_at?new Date(a.ends_at).getTime():Infinity;
+ if(!a.is_active)return {key:'paused',label:'متوقف مؤقتًا'};
+ if(start>now)return {key:'scheduled',label:'مجدول'};
+ if(end<=now)return {key:'expired',label:'انتهى'};
+ return {key:'active',label:'نشط الآن'};
+}
+function renderAnnouncements(){
+ const term=val('announcementSearch').trim().toLocaleLowerCase('ar'),filter=val('announcementFilter');
+ const visible=rows.filter(a=>{
+  const state=announcementStatus(a).key;
+  return (filter==='all'||state===filter)&&(!term||(String(a.title||'')+' '+String(a.message||'')).toLocaleLowerCase('ar').includes(term));
+ });
+ $('announcementList').innerHTML=visible.length?visible.map(a=>{
+  const state=announcementStatus(a),audience=a.target_type==='all'?'كل الطلاب':a.target_type==='classes'?(a.target_classes||[]).length+' صفوف محددة':(a.target_student_ids||[]).length+' طلاب محددين';
+  const pages=(a.display_pages||[]).includes('*')?'كل صفحات المنصة':(a.display_pages||[]).length+' صفحات محددة';
+  const impressions=Number(a.total_impressions||0),max=Number(a.max_impressions)===0?'غير محدود':Number(a.max_impressions)+' لكل طالب';
+  const duration=Number(a.display_duration_seconds||12)+' ثانية لكل ظهور';
+  const repeat=Number(a.repeat_interval_minutes||0)===0?'بدون تكرار زمني':'كل '+Number(a.repeat_interval_minutes)+' دقيقة';
+  return '<article class="announcement-card" data-id="'+esc(a.id)+'"><div class="card-top"><div><div class="card-title">'+esc(a.title)+'</div><div class="card-msg">'+esc(a.message)+'</div></div><span class="badge '+(state.key==='active'?'':state.key==='scheduled'?'scheduled':'off')+'">'+state.label+'</span></div><div class="card-meta"><span>🎯 '+audience+'</span><span>📍 '+pages+'</span><span>⏱ '+duration+'</span><span>🔁 '+repeat+'</span><span>🔢 '+max+'</span><span>👁 '+impressions+' ظهور</span><span>👤 '+Number(a.students_reached||0)+' طالب وصل إليهم</span><span>↗ '+Number(a.total_clicks||0)+' نقرة</span><span>✓ '+Number(a.acknowledged_count||0)+' تأكيد اطلاع</span></div><div class="card-dates"><span>بدء النشر: '+esc(fmt(a.starts_at))+'</span><span>نهاية النشر: '+esc(fmt(a.ends_at))+'</span><span>آخر تعديل: '+esc(fmt(a.updated_at))+'</span></div><div class="card-actions"><button class="btn primary" data-action="edit">تعديل الإعلان بالكامل</button><button class="btn focus" data-action="timing">تعديل الجدولة</button><button class="btn focus" data-action="duration">تعديل مدة العرض</button><button class="btn" data-action="toggle">'+(a.is_active?'إيقاف مؤقت':'تفعيل الآن')+'</button><button class="btn danger" data-action="delete">حذف الإعلان</button></div></article>';
+ }).join(''):'<div class="empty">'+(rows.length?'لا توجد إعلانات تطابق البحث أو التصفية.':'لا توجد إعلانات حتى الآن. أنشئ إعلانك الأول وسيظهر هنا مع جميع إعداداته وإحصائياته.')+'</div>';
+ status('listStatus','عرض '+visible.length+' من '+rows.length+' إعلان.');
+}
 async function load(){
- $('refresh').disabled=true;status('listStatus','جاري تحديث البيانات...');
+ $('refresh').disabled=true;status('listStatus','جاري تحديث الإعلانات من قاعدة البيانات...');
  try{
   rows=await rpc('admin_list_announcements');
-  const total=rows.length,active=rows.filter(a=>a.is_active&&new Date(a.starts_at)<=new Date()&&(!a.ends_at||new Date(a.ends_at)>new Date())).length;
+  const now=Date.now(),total=rows.length,active=rows.filter(a=>announcementStatus(a).key==='active').length;
   $('statTotal').textContent=total;$('statActive').textContent=active;$('statViews').textContent=rows.reduce((n,a)=>n+Number(a.total_impressions||0),0);$('statClicks').textContent=rows.reduce((n,a)=>n+Number(a.total_clicks||0),0);
-  $('announcementList').innerHTML=rows.length?rows.map(a=>{
-   const live=a.is_active&&new Date(a.starts_at)<=new Date()&&(!a.ends_at||new Date(a.ends_at)>new Date());
-   const audience=a.target_type==='all'?'كل الطلاب':a.target_type==='classes'?(a.target_classes||[]).length+' صفوف':(a.target_student_ids||[]).length+' طلاب محددين';
-   const pages=(a.display_pages||[]).includes('*')?'كل الصفحات':(a.display_pages||[]).length+' صفحات محددة';
-   return '<article class="announcement-card" data-id="'+a.id+'"><div class="card-top"><div><div class="card-title">'+esc(a.title)+'</div><div class="card-msg">'+esc(a.message)+'</div></div><span class="badge '+(live?'':'off')+'">'+(live?'نشط':'متوقف / مجدول / منتهي')+'</span></div><div class="card-meta"><span>🎯 '+audience+'</span><span>📍 '+pages+'</span><span>👁 '+Number(a.total_impressions||0)+' ظهور</span><span>👤 '+Number(a.students_reached||0)+' طالب</span><span>↗ '+Number(a.total_clicks||0)+' نقرة</span><span>✓ '+Number(a.acknowledged_count||0)+' تأكيد</span><span>⏱ '+Number(a.max_impressions)===0?'غير محدود':Number(a.max_impressions)+' مرات'+'</span></div><div class="card-actions"><button class="btn" data-action="edit">تعديل</button><button class="btn" data-action="toggle">'+(a.is_active?'إيقاف مؤقت':'تفعيل')+'</button><button class="btn danger" data-action="delete">حذف نهائي</button></div></article>';
-  }).join(''):'<div class="empty">لا توجد إعلانات حتى الآن.<br>ابدأ بإنشاء أول إعلان للطلاب.</div>';
-  status('listStatus','تم تحديث القائمة بنجاح.');
- }catch(e){status('listStatus','تعذر تحميل الإعلانات: '+e.message)}finally{$('refresh').disabled=false}
+  renderAnnouncements();
+ }catch(e){status('listStatus','تعذر تحميل الإعلانات: '+(e.message||e))}
+ finally{$('refresh').disabled=false}
 }
 $('announcementForm').addEventListener('submit',async e=>{
  e.preventDefault();const b=$('saveBtn');b.disabled=true;status('formStatus','جاري حفظ الإعلان بأمان...');
@@ -200,12 +233,25 @@ $('announcementForm').addEventListener('submit',async e=>{
  }catch(e){status('formStatus','لم يتم الحفظ: '+e.message)}finally{b.disabled=false}
 });
 $('announcementList').addEventListener('click',async e=>{
- const b=e.target.closest('[data-action]');if(!b)return;const card=b.closest('[data-id]'),a=rows.find(x=>x.id===card.dataset.id);if(!a)return;
- if(b.dataset.action==='edit'){if(a.target_type==='students'){await loadStudents()}fillForm(a);return}
- if(b.dataset.action==='toggle'){b.disabled=true;try{await rpc('admin_set_announcement_active',{p_announcement_id:a.id,p_is_active:!a.is_active});await load()}catch(e){status('listStatus',e.message)}finally{b.disabled=false}return}
- if(b.dataset.action==='delete'){if(!confirm('هل أنت متأكد من حذف الإعلان نهائيًا؟ سيتم حذف سجل ظهوره أيضًا.'))return;b.disabled=true;try{await rpc('admin_delete_announcement',{p_announcement_id:a.id});if(val('announcementId')===a.id)resetForm();await load()}catch(e){status('listStatus',e.message)}finally{b.disabled=false}}
+ const b=e.target.closest('[data-action]');if(!b)return;const card=b.closest('[data-id]'),a=rows.find(x=>x.id===card?.dataset.id);if(!a)return;
+ if(['edit','timing','duration'].includes(b.dataset.action)){
+  if(a.target_type==='students'){await loadStudents()}
+  fillForm(a);
+  if(b.dataset.action==='timing')$('startsAt').scrollIntoView({behavior:'smooth',block:'center'});
+  else if(b.dataset.action==='duration')$('duration').scrollIntoView({behavior:'smooth',block:'center'});
+  return;
+ }
+ if(b.dataset.action==='toggle'){
+  b.disabled=true;try{const result=await rpc('admin_set_announcement_active',{p_announcement_id:a.id,p_is_active:!a.is_active});if(!result?.success)throw Error(result?.message||'تعذر تغيير حالة الإعلان');await load();status('listStatus','تم '+(a.is_active?'إيقاف':'تفعيل')+' الإعلان بنجاح.');}
+  catch(e){status('listStatus','تعذر تغيير الحالة: '+(e.message||e))}finally{b.disabled=false}return;
+ }
+ if(b.dataset.action==='delete'){
+  if(!confirm('هل أنت متأكد من حذف الإعلان نهائيًا؟ سيتم حذف سجل ظهوره وإحصاءاته المرتبطة به.'))return;
+  b.disabled=true;try{const result=await rpc('admin_delete_announcement',{p_announcement_id:a.id});if(!result?.success)throw Error(result?.message||'تعذر حذف الإعلان');if(val('announcementId')===a.id)resetForm();await load();status('listStatus','تم حذف الإعلان نهائيًا.');}
+  catch(e){status('listStatus','تعذر حذف الإعلان: '+(e.message||e))}finally{b.disabled=false}
+ }
 });
-$('refresh').addEventListener('click',load);$('cancelEdit').addEventListener('click',resetForm);$('loadStudents').addEventListener('click',loadStudents);
+$('refresh').addEventListener('click',load);$('cancelEdit').addEventListener('click',resetForm);$('loadStudents').addEventListener('click',loadStudents);$('announcementSearch').addEventListener('input',renderAnnouncements);$('announcementFilter').addEventListener('change',renderAnnouncements);
 $('studentPicker').addEventListener('change',()=>{$('selectedCount').textContent='تم تحديد '+selected('student').length+' طالب'});
 $('studentSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();loadStudents()}});
 document.querySelectorAll('input[name=target],input[name=scope]').forEach(x=>x.addEventListener('change',togglePanels));
