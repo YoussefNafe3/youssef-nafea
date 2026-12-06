@@ -513,7 +513,7 @@ begin
     and (a.display_pages @> array['*']::text[] or a.display_pages @> array[p_page]::text[])
     and (a.target_type = 'all'
       or (a.target_type = 'classes' and v_class = any(a.target_classes))
-      or (a.target_type = 'students' and v_student_id = any(a.target_student_ids));
+      or (a.target_type = 'students' and v_student_id = any(a.target_student_ids)));
   if not found then
     return jsonb_build_object('recorded', false, 'reason', 'not_eligible');
   end if;
