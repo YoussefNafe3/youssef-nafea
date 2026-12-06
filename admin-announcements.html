@@ -78,7 +78,7 @@ a{color:inherit}.shell{max-width:1500px;margin:auto;padding:25px clamp(12px,3vw,
 (function(){
 'use strict';
 const URL='https://nhdowqzecpwmkunczodl.supabase.co';
-const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5oZG93cXplY3B3bWt1bmN6b2RsIiwiaWF0IjoxNzgwNjAwMjU1LCJleHAiOjIwOTYxNzYyNTV9.Tdfx0e610t059HG1QZVtsqO_UIppi8Axd02fU6jqqTo';
+const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5oZG93cXplY3B3bWt1bmN6b2RsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA2MDAyNTUsImV4cCI6MjA5NjE3NjI1NX0.Tdfx0e610t059HG1QZVtsqO_UIppi8Axd02fU6jqqTo';
 const db=supabase.createClient(URL,KEY);
 let rows=[],students=[],access=null;
 const $=id=>document.getElementById(id);
@@ -87,13 +87,27 @@ const fmt=v=>v?new Date(v).toLocaleString('ar-EG'):'—';
 const status=(id,msg)=>$(id).textContent=msg;
 async function rpc(name,args){const r=await db.rpc(name,args||{});if(r.error)throw r.error;return r.data}
 async function authorize(){
- const {data:{user},error}=await db.auth.getUser();if(error||!user){location.replace('admin-login.html');return false}
- const {data:profile,error:pe}=await db.from('students').select('role').eq('phone',String(user.email||'').split('@')[0]).maybeSingle();
- if(pe||String(profile?.role||'').toLowerCase()!=='admin'){location.replace('dashboard.html');return false}
- access=await rpc('admin_get_my_access');
- if(access?.success!==true||!(access.is_owner===true||access.permissions?.announcements===true)){
- document.body.innerHTML='<main style="max-width:600px;margin:12vh auto;padding:28px;text-align:center;color:#fff;font-family:Cairo,Arial"><h2>لا تملك صلاحية إدارة الإعلانات</h2><p>اطلب من مالك المنصة تفعيل صلاحية الإعلانات لحسابك.</p><a href="admin.html" style="color:#72d8c3">العودة إلى لوحة الإدارة</a></main>';return false}
- return true;
+ try{
+  const {data:{user},error}=await db.auth.getUser();
+  if(error||!user?.email){location.replace('login.html');return false}
+  const phone=String(user.email).split('@')[0];
+  const {data:profile,error:profileError}=await db.from('students').select('role,activated').eq('phone',phone).maybeSingle();
+  if(profileError||String(profile?.role||'').trim().toLowerCase()!=='admin'){
+   location.replace('dashboard.html');return false;
+  }
+  const {data:result,error:accessError}=await db.rpc('admin_get_my_access');
+  if(accessError||!result?.success){console.error('Announcement admin access check failed:',accessError);location.replace('login.html');return false;}
+  access=result;
+  if(result.is_owner!==true&&result.permissions?.announcements!==true){
+   document.body.innerHTML='<main style="max-width:600px;margin:12vh auto;padding:28px;text-align:center;color:#fff;font-family:Cairo,Arial"><h2>لا تملك صلاحية إدارة الإعلانات</h2><p>حسابك الإداري لا يمتلك صلاحية مركز الإعلانات. اطلب من مالك المنصة تفعيل صلاحية الإعلانات لحسابك.</p><a href="admin.html" style="color:#72d8c3">العودة إلى لوحة الإدارة</a></main>';
+   return false;
+  }
+  return true;
+ }catch(error){
+  console.error('Announcement center authorization failed:',error);
+  location.replace('login.html');
+  return false;
+ }
 }
 function val(id){return $(id).value}
 function checked(id){return $(id).checked}
