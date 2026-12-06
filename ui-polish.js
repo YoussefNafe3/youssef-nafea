@@ -67,4 +67,19 @@
   var content=document.createElement('span');content.textContent=String(message);toast.append(mark,content);host.appendChild(toast);
   window.setTimeout(function(){toast.style.animation='uiToastOut .2s ease both';window.setTimeout(function(){toast.remove();if(!host.children.length)host.remove();},220);},Math.max(1800,Number(duration)||3600));
  };
+
+ // Shared announcement center. The module performs its own authenticated-student
+ // check and is inert on public/admin screens without a student session.
+ function loadAnnouncementCenter(){
+  if(document.querySelector('script[data-yn-announcement-center]'))return;
+  var script=document.createElement('script');
+  script.src='./announcement-center.js?v=1';
+  script.defer=true;
+  script.dataset.ynAnnouncementCenter='1';
+  script.onerror=function(){console.warn('[Announcements] shared module could not be loaded');};
+  document.head.appendChild(script);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadAnnouncementCenter,{once:true});
+ else loadAnnouncementCenter();
+
 })();
