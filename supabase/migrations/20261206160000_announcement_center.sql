@@ -651,3 +651,54 @@ grant execute on function public.student_record_announcement_impression(uuid, te
 grant execute on function public.student_acknowledge_announcement(uuid) to authenticated;
 grant execute on function public.student_dismiss_announcement(uuid) to authenticated;
 grant execute on function public.student_track_announcement_click(uuid) to authenticated;
+
+
+-- Extend the existing owner-controlled admin permission allow-list.
+create or replace function public.owner_set_admin_permissions(p_admin_student_id bigint, p_permissions jsonb)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_target public.students%rowtype;
+  v_clean jsonb;
+  v_key text;
+begin
+  if not public.is_platform_owner() then
+    raise insufficient_privilege using message = 'Owner access required';
+  end if;
+  if p_admin_student_id is null or p_admin_student_id = 7 then
+    return jsonb_build_object('success', false, 'reason', 'owner_protected');
+  end if;
+  if p_permissions is null or jsonb_typeof(p_permissions) is distinct from 'object' then
+    return jsonb_build_object('success', false, 'reason', 'invalid_permissions');
+  end if;
+  for v_key in select jsonb_object_keys(p_permissions) loop
+    if v_key not in ('students','assignments','analytics','videos','files','exams','results','password_recovery','announcements')
+       or jsonb_typeof(p_permissions -> v_key) is distinct from 'boolean' then
+      return jsonb_build_object('success', false, 'reason', 'invalid_permissions');
+    end if;
+  end loop;
+  v_clean := jsonb_build_object(
+    'students', coalesce((p_permissions ->> 'students')::boolean, false),
+    'assignments', coalesce((p_permissions ->> 'assignments')::boolean, false),
+    'analytics', coalesce((p_permissions ->> 'analytics')::boolean, false),
+    'videos', coalesce((p_permissions ->> 'videos')::boolean, false),
+    'files', coalesce((p_permissions ->> 'files')::boolean, false),
+    'exams', coalesce((p_permissions ->> 'exams')::boolean, false),
+    'results', coalesce((p_permissions ->> 'results')::boolean, false),
+    'password_recovery', coalesce((p_permissions ->> 'password_recovery')::boolean, false),
+    'announcements', coalesce((p_permissions ->> 'announcements')::boolean, false)
+  );
+  select * into v_target from public.students where id = p_admin_student_id for update;
+  if not found or lower(coalesce(v_target.role, '')) <> 'admin' then
+    return jsonb_build_object('success', false, 'reason', 'admin_not_found');
+  end if;
+  if v_target.phone = '01027065087' or v_target.id = 7 then
+    return jsonb_build_object('success', false, 'reason', 'owner_protected');
+  end if;
+  update public.students set admin_permissions = v_clean where id = p_admin_student_id;
+  return jsonb_build_object('success', true, 'admin_student_id', p_admin_student_id, 'permissions', v_clean);
+end;
+$function$;
