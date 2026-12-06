@@ -14,10 +14,17 @@
  canvas.id='yn-winter-snow';
  canvas.setAttribute('aria-hidden','true');
  canvas.setAttribute('role','presentation');
- canvas.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;opacity:1;contain:strict;';
+ canvas.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;opacity:1;contain:strict;display:block;';
+ // Force a genuinely transparent overlay even if a global theme styles canvas elements.
+ canvas.style.setProperty('background','transparent','important');
+ canvas.style.setProperty('background-color','transparent','important');
+ canvas.style.setProperty('mix-blend-mode','screen','important');
  (document.body||document.documentElement).appendChild(canvas);
  var ctx=canvas.getContext('2d',{alpha:true,desynchronized:true});
  if(!ctx){canvas.remove();return;}
+ // Explicitly clear the backing store before the first paint; never create an opaque frame.
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ ctx.globalCompositeOperation='source-over';
 
  var width=0,height=0,flakes=[],raf=0,lastFrame=0,elapsed=0,lastBurst=0;
  var burstDuration=4200;
@@ -72,6 +79,7 @@
    while(flakes.length>target)flakes.splice(Math.floor(Math.random()*flakes.length),1);
   }
   ctx.clearRect(0,0,width,height);
+  ctx.globalCompositeOperation='source-over';
   var fade=burst?1:Math.min(1,Math.max(.72,1-(elapsed-burstDuration)/850));
   canvas.style.opacity=String(fade);
   for(var i=0;i<flakes.length;i++){
