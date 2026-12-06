@@ -83,15 +83,27 @@ function showCurrent(){
   if(Date.now()-displayStart>=duration-100){
    try{
     var out=await rpc('student_record_announcement_impression',{p_announcement_id:a.id,p_page:PAGE,p_display_token:token});
-    if(!out.error&&out.data?.recorded){a.impression_count=out.data.impression_count;}
+    if(!out.error&&out.data?.recorded){
+     a.impression_count=out.data.impression_count;
+     if(Number(a.max_impressions)>0&&a.impression_count>=Number(a.max_impressions))a.can_show_in_ticker=false;
+     if(Number(a.repeat_interval_minutes)>0)a.can_show_in_ticker=false;
+    }
    }catch(e){console.warn('[Announcements] impression not recorded',e)}
   }
-  index=(index+1)%queue.length;showCurrent();
+  index=(index+1)%Math.max(queue.length,1);
+  if(Date.now()-displayStart>=duration-100)await load();
+  else showCurrent();
  },duration);
 }
 function updateQueue(){
  queue=items.filter(function(a){return a.can_show_in_ticker===true;});
- if(!queue.length){document.getElementById('yn-ann-root').hidden=true;clearTimeout(timer);return}
+ if(!queue.length){
+  clearTimeout(timer);
+  var hasHistory=items.some(function(a){return a.show_in_center===true;});
+  document.getElementById('yn-ann-root').hidden=!hasHistory;
+  document.getElementById('yn-ann-track').innerHTML='<div class="yn-ann-empty">لا توجد إعلانات جديدة حاليًا</div>';
+  return;
+ }
  document.getElementById('yn-ann-root').hidden=false;
  if(index>=queue.length)index=0;
  showCurrent();
@@ -134,7 +146,7 @@ document.addEventListener('click',async function(e){
  var ack=e.target.closest('[data-ann-ack]'),dismiss=e.target.closest('[data-ann-dismiss]'),link=e.target.closest('[data-ann-link]');
  if(link){var id=link.getAttribute('data-ann-link');rpc('student_track_announcement_click',{p_announcement_id:id}).catch(function(){});return}
  if(ack){ack.disabled=true;var r=await rpc('student_acknowledge_announcement',{p_announcement_id:ack.dataset.annAck});if(r.error||!r.data?.success){ack.disabled=false;return}var a=items.find(x=>x.id===ack.dataset.annAck);if(a)a.acknowledged_at=new Date().toISOString();ack.remove();openCenter();return}
- if(dismiss){dismiss.disabled=true;var d=await rpc('student_dismiss_announcement',{p_announcement_id:dismiss.dataset.annDismiss});if(d.error||!d.data?.success){dismiss.disabled=false;return}var item=items.find(x=>x.id===dismiss.dataset.annDismiss);if(item)item.dismissed_at=new Date().toISOString();items=items.filter(x=>x.id!==dismiss.dataset.annDismiss||x.show_in_center);openCenter();updateQueue();}
+ if(dismiss){dismiss.disabled=true;var d=await rpc('student_dismiss_announcement',{p_announcement_id:dismiss.dataset.annDismiss});if(d.error||!d.data?.success){dismiss.disabled=false;return}var item=items.find(x=>x.id===dismiss.dataset.annDismiss);if(item){item.dismissed_at=new Date().toISOString();item.can_show_in_ticker=false;}items=items.filter(x=>x.id!==dismiss.dataset.annDismiss||x.show_in_center);openCenter();updateQueue();}
 });
 function start(){injectStyle();createShell();load();document.addEventListener('visibilitychange',function(){if(!document.hidden)load()});setInterval(load,60000)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
