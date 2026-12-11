@@ -5770,6 +5770,8 @@ setCaptionsButton(false, true);
                 YT.PlayerState.PAUSED
               ){
 
+                sampleYouTubeProgress(true);
+                stopYouTubeProgress();
                 saveSession();
 
               }
@@ -5779,6 +5781,8 @@ setCaptionsButton(false, true);
                 e.data ===
                 YT.PlayerState.ENDED
               ){
+                sampleYouTubeProgress(true);
+                stopYouTubeProgress();
                 const d = Number(state.yt.getDuration?.()) || 0;
                 const completed = markCompletionIfFullyWatched(d);
                 if(completed && !state.completionEventId) state.completionEventId = (crypto.randomUUID ? crypto.randomUUID() : "completion-" + Date.now() + "-" + Math.random().toString(36).slice(2));
@@ -5815,124 +5819,82 @@ let youtubeLastWall =
   0;
 
 
-function startYouTubeProgress(){
+// Sample YouTube playback from the official player clock. A delayed poll
+// does not immediately discard its prior anchor; plausible later samples can
+// recover missed intervals. Large timeline jumps and backward seeks are never
+// credited as watched time.
+function sampleYouTubeProgress(finalSample = false){
 
-  clearInterval(
-    youtubeProgressTimer
-  );
+  if(!state.currentVideo?.is_youtube || !state.yt) return false;
 
+  let current = 0;
+  let duration = 0;
+  let playerState = null;
 
   try{
-
-    youtubeLastTime =
-      Number(
-        state.yt?.getCurrentTime?.()
-      ) || 0;
-
+    current = Number(state.yt.getCurrentTime?.()) || 0;
+    duration = Number(state.yt.getDuration?.()) || 0;
+    playerState = state.yt.getPlayerState?.();
   }catch{
-
-    youtubeLastTime =
-      0;
-
+    return false;
   }
 
+  if(!duration || (!finalSample && playerState !== window.YT?.PlayerState?.PLAYING)){
+    return false;
+  }
 
-  youtubeLastWall =
-    performance.now();
+  const now = performance.now();
+  const previous = Number(youtubeLastTime) || 0;
+  const previousWall = Number(youtubeLastWall) || 0;
 
+  if(!previousWall){
+    youtubeLastTime = current;
+    youtubeLastWall = now;
+    state.lastTime = current;
+    updateProgressUI(current, duration);
+    return false;
+  }
 
-  youtubeProgressTimer =
-    setInterval(
-      ()=>{
+  const wallDelta = Math.max(0, (now - previousWall) / 1000);
+  const mediaDelta = current - previous;
+  const plausiblePlaybackLimit = Math.max(2.5, wallDelta * 3 + 0.75);
+  const hardDiscontinuityLimit = Math.max(8, wallDelta * 5 + 2);
+  let recorded = false;
 
-        if(
-          !state.currentVideo?.is_youtube ||
-          !state.yt
-        )
-          return;
+  if(mediaDelta > 0 && mediaDelta <= plausiblePlaybackLimit){
+    addWatchedRange(previous, current);
+    youtubeLastTime = current;
+    youtubeLastWall = now;
+    recorded = true;
+  }else if(mediaDelta < -0.25 || mediaDelta > hardDiscontinuityLimit){
+    // A backward seek or clear forward jump establishes a fresh baseline.
+    youtubeLastTime = current;
+    youtubeLastWall = now;
+  }
+  // For an ambiguous moderate gap, retain the prior anchor for one more
+  // sample instead of irreversibly throwing away potentially watched time.
 
-
-        let current = 0;
-
-        let duration = 0;
-
-
-        try{
-
-          current =
-            Number(
-              state.yt.getCurrentTime?.()
-            ) || 0;
-
-          duration =
-            Number(
-              state.yt.getDuration?.()
-            ) || 0;
-
-        }catch{
-
-          return;
-
-        }
-
-
-        if(duration){
-
-          const now =
-            performance.now();
+  state.lastTime = current;
+  updateProgressUI(current, duration);
+  return recorded;
+}
 
 
-          const previous =
-            youtubeLastTime;
+function startYouTubeProgress(){
 
+  clearInterval(youtubeProgressTimer);
 
-          const wallDelta =
-            youtubeLastWall
-              ? (now-youtubeLastWall)/1000
-              : 0;
+  try{
+    youtubeLastTime = Number(state.yt?.getCurrentTime?.()) || 0;
+  }catch{
+    youtubeLastTime = 0;
+  }
 
+  youtubeLastWall = performance.now();
 
-          const mediaDelta =
-            current-previous;
-
-
-          if(
-            mediaDelta > 0 &&
-            mediaDelta <=
-            Math.max(
-              2.5,
-              wallDelta*3+.75
-            )
-          ){
-
-            addWatchedRange(
-              previous,
-              current
-            );
-
-          }
-
-
-          youtubeLastTime =
-            current;
-
-          youtubeLastWall =
-            now;
-
-          state.lastTime =
-            current;
-
-
-          updateProgressUI(
-            current,
-            duration
-          );
-
-        }
-
-      },
-      500
-    );
+  youtubeProgressTimer = setInterval(()=>{
+    sampleYouTubeProgress(false);
+  }, 500);
 
 }
 
