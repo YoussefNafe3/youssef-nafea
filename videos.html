@@ -4710,6 +4710,9 @@ function calculateWatchedSeconds(){
 
 }
 
+// One shared completion threshold keeps the player UI and server save decision aligned.
+const VIDEO_COMPLETION_THRESHOLD = 0.995;
+
 function markCompletionIfFullyWatched(duration){
   if(!Number.isFinite(duration) || duration <= 0){
     state.completedByEnd = false;
@@ -4720,10 +4723,9 @@ function markCompletionIfFullyWatched(duration){
   const watched = ranges.reduce((sum, range) => sum + range[1] - range[0], 0);
   const furthestWatched = ranges.reduce((end, range) => Math.max(end, range[1]), 0);
 
-  // Completion is evaluated only by the media "ended" handlers below.
-  // Accept genuine watch coverage from 99.5%, but still require the final
-  // playback-end event and contiguous reach near the actual end (not a seek).
-  const completionThreshold = duration * 0.995;
+  // Completion still requires the genuine media-ended event.
+  // A manual seek to the end cannot pass this coverage check by itself.
+  const completionThreshold = duration * VIDEO_COMPLETION_THRESHOLD;
   const completed = watched >= completionThreshold && furthestWatched >= completionThreshold;
   state.completedByEnd = completed;
   return completed;
@@ -4812,7 +4814,7 @@ function updateProgressUI(
 
   const fullyWatched =
     state.completedByEnd === true &&
-    watched >= duration - 0.75;
+    watched >= duration * VIDEO_COMPLETION_THRESHOLD;
 
   const progressLabel = document.getElementById("progressLabel");
   if(progressLabel){
@@ -5087,6 +5089,11 @@ function getDeviceLocalTimestamp(){
 
 async function saveSession(){
 
+  // Capture one final validated native-playback interval before persisting local/server progress.
+  // This never credits time while paused or while the media timeline is being seeked.
+  if (state.currentVideo && !state.currentVideo.is_youtube && state.nativePlaying) {
+    recordNativePlaybackProgress();
+  }
   persistLocalProgress();
 
   if (!videoSessionAlive || !state.currentVideoId || !state.currentVideo) return;
@@ -5107,11 +5114,15 @@ async function saveSession(){
 
   if (!duration) return;
 
-  if (!state.currentVideo.is_youtube) addWatchedRange(state.lastTime, current);
+  // Watch coverage is collected only by validated playback samples. Do not infer
+  // a watched interval from state.lastTime to currentTime during a save operation:
+  // that interval may contain a seek, pause, or browser suspension.
   state.lastTime = current;
 
   const watched = Math.min(duration, Math.max(0, calculateWatchedSeconds()));
-  const fullyWatched = state.completedByEnd === true && watched >= duration - 0.75;
+  const fullyWatched =
+    state.completedByEnd === true &&
+    watched >= duration * VIDEO_COMPLETION_THRESHOLD;
   const storedDuration = Math.ceil(duration);
   const storedWatched = fullyWatched
     ? storedDuration
@@ -6483,21 +6494,78 @@ function resetNativeTracking(){
 }
 
 
+// Reset the sampling anchor after a play/seek boundary without changing the
+// existing session, progress, analytics, or playback state.
+function resetNativePlaybackAnchor(){
+  state.nativeLastTime = Number(video.currentTime) || 0;
+  state.nativeLastWall = performance.now();
+  state.lastTime = Number(video.currentTime) || 0;
+}
+
+
+// Record only intervals that are consistent with real-time playback.
+// If one browser timeupdate is delayed, retain the last verified anchor so a
+// later sample can recover the interval instead of permanently dropping it.
+// Explicit seek events reset the anchor and therefore never credit skipped time.
+function recordNativePlaybackProgress(){
+  if(
+    !video ||
+    !state.nativePlaying ||
+    video.seeking ||
+    !Number.isFinite(video.duration) ||
+    video.duration <= 0
+  ){
+    return false;
+  }
+
+  const now = performance.now();
+  const current = Number(video.currentTime) || 0;
+  const previous = Number(state.nativeLastTime) || 0;
+  const previousWall = Number(state.nativeLastWall) || 0;
+
+  if(!previousWall){
+    state.nativeLastTime = current;
+    state.nativeLastWall = now;
+    state.lastTime = current;
+    updateProgressUI(current, video.duration);
+    return false;
+  }
+
+  const wallDelta = Math.max(0, (now - previousWall) / 1000);
+  const mediaDelta = current - previous;
+
+  // Preserve the platform's existing tolerance for delayed browser events.
+  const plausiblePlaybackLimit = Math.max(2.5, wallDelta * 3 + 0.75);
+  // A much larger unexplained jump is treated as a timeline discontinuity,
+  // not watched time. Normal seek events also reset the anchor below.
+  const hardDiscontinuityLimit = Math.max(8, wallDelta * 5 + 2);
+
+  let recorded = false;
+
+  if(mediaDelta > 0 && mediaDelta <= plausiblePlaybackLimit){
+    addWatchedRange(previous, current);
+    state.nativeLastTime = current;
+    state.nativeLastWall = now;
+    recorded = true;
+  }else if(mediaDelta < -0.25 || mediaDelta > hardDiscontinuityLimit){
+    // Backward movement or a clear jump: start a new baseline without credit.
+    state.nativeLastTime = current;
+    state.nativeLastWall = now;
+  }
+  // For a moderate, ambiguous delay, deliberately keep the prior verified
+  // baseline. A following sample can then validate and recover the missed span.
+
+  state.lastTime = current;
+  updateProgressUI(current, video.duration);
+  return recorded;
+}
+
+
 video.addEventListener(
   "play",
   ()=>{
-
-    state.nativePlaying =
-      true;
-
-    state.nativeLastTime =
-      Number(
-        video.currentTime
-      ) || 0;
-
-    state.nativeLastWall =
-      performance.now();
-
+    state.nativePlaying = true;
+    resetNativePlaybackAnchor();
   }
 );
 
@@ -6505,24 +6573,17 @@ video.addEventListener(
 video.addEventListener(
   "pause",
   ()=>{
-
-    state.nativePlaying =
-      false;
-
-    state.lastTime =
-      Number(
-        video.currentTime
-      ) || 0;
-
+    // Flush the last real playback interval before marking the media as paused.
+    recordNativePlaybackProgress();
+    state.nativePlaying = false;
+    resetNativePlaybackAnchor();
 
     updateProgressUI(
       video.currentTime,
       video.duration
     );
 
-
     saveSession();
-
   }
 );
 
@@ -6530,15 +6591,8 @@ video.addEventListener(
 video.addEventListener(
   "seeking",
   ()=>{
-
-    state.nativeLastTime =
-      Number(
-        video.currentTime
-      ) || 0;
-
-    state.nativeLastWall =
-      performance.now();
-
+    // A seek starts a new baseline; the jump itself is never counted.
+    resetNativePlaybackAnchor();
   }
 );
 
@@ -6546,26 +6600,12 @@ video.addEventListener(
 video.addEventListener(
   "seeked",
   ()=>{
-
-    state.nativeLastTime =
-      Number(
-        video.currentTime
-      ) || 0;
-
-    state.nativeLastWall =
-      performance.now();
-
-    state.lastTime =
-      Number(
-        video.currentTime
-      ) || 0;
-
+    resetNativePlaybackAnchor();
 
     updateProgressUI(
       video.currentTime,
       video.duration
     );
-
   }
 );
 
@@ -6573,77 +6613,7 @@ video.addEventListener(
 video.addEventListener(
   "timeupdate",
   ()=>{
-
-    if(
-      !video.duration ||
-      !state.nativePlaying
-    )
-      return;
-
-
-    const now =
-      performance.now();
-
-
-    const current =
-      Number(
-        video.currentTime
-      ) || 0;
-
-
-    const previous =
-      Number(
-        state.nativeLastTime
-      ) || 0;
-
-
-    const wallDelta =
-      state.nativeLastWall
-        ? (
-            now -
-            state.nativeLastWall
-          ) / 1000
-        : 0;
-
-
-    const mediaDelta =
-      current -
-      previous;
-
-
-    if(
-      mediaDelta > 0 &&
-      mediaDelta <=
-      Math.max(
-        2.5,
-        wallDelta * 3 +
-        .75
-      )
-    ){
-
-      addWatchedRange(
-        previous,
-        current
-      );
-
-    }
-
-
-    state.nativeLastTime =
-      current;
-
-    state.nativeLastWall =
-      now;
-
-    state.lastTime =
-      current;
-
-
-    updateProgressUI(
-      current,
-      video.duration
-    );
-
+    recordNativePlaybackProgress();
   }
 );
 
@@ -6651,7 +6621,11 @@ video.addEventListener(
 video.addEventListener(
   "ended",
   ()=>{
+    // Include the final validated segment before checking completion.
+    recordNativePlaybackProgress();
     state.nativePlaying = false;
+    resetNativePlaybackAnchor();
+
     const completed = markCompletionIfFullyWatched(video.duration);
     if(completed && !state.completionEventId) state.completionEventId = (crypto.randomUUID ? crypto.randomUUID() : "completion-" + Date.now() + "-" + Math.random().toString(36).slice(2));
     updateProgressUI(video.duration, video.duration);
