@@ -6220,18 +6220,10 @@ async function loadVideos(){
     return;
   }
 
-  // Save the moment this student opened the video library. Videos uploaded
-  // after the previous visit (but before this one) are highlighted once.
-  const newVideoSeenKey = "video-library-last-seen:" + String(user.id || user.phone || "student");
-  let previousLibraryVisit = 0;
-  try {
-    const storedVisit = Number(localStorage.getItem(newVideoSeenKey) || 0);
-    previousLibraryVisit = Number.isFinite(storedVisit) ? storedVisit : 0;
-    if (!previousLibraryVisit) previousLibraryVisit = Date.now();
-    localStorage.setItem(newVideoSeenKey, String(Date.now()));
-  } catch (storageError) {
-    console.warn("[Videos] Could not persist video-list visit state", storageError);
-  }
+  // New-video badges use a shared, device-independent rule.
+  // The baseline includes the latest upload present when this fix is deployed;
+  // every subsequent upload qualifies automatically.
+  const NEW_VIDEO_BADGE_BASELINE = Date.parse("2026-12-11T18:07:36Z");
   state.newVideoIds = new Set();
 
   explanationVideoList.innerHTML = '<div class="loadingItem">جاري تحميل الفيديوهات...</div>';
@@ -6274,8 +6266,10 @@ async function loadVideos(){
         ? data
         : [];
 
-    // Read only this student's own saved video progress; failure is non-blocking.
+    // Read only this student's own saved video progress; it is shared across devices.
+    // A failed read must not guess and show potentially stale NEW badges.
     state.progressByVideo = new Map();
+    let hasAuthoritativeVideoProgress = false;
     try {
       const { data: progressRows, error: progressError } = await client
         .from("video_sessions")
@@ -6289,15 +6283,27 @@ async function loadVideos(){
           completed: row.completed === true || pct >= 99.5
         });
       });
+      hasAuthoritativeVideoProgress = true;
     } catch (progressError) {
-      console.warn("[Videos] Could not load saved list progress; using local fallback", progressError);
+      state.progressByVideo = new Map();
+      console.warn("[Videos] Could not load shared video progress; NEW badges are temporarily suppressed", progressError);
     }
 
-    if (previousLibraryVisit > 0) {
+    // A video stays NEW for this student until the shared video_sessions table
+    // contains its first saved watch session. This works consistently on laptop,
+    // phone, and any other device without relying on device-local timestamps.
+    if (hasAuthoritativeVideoProgress) {
+      const now = Date.now();
       state.all.forEach(item => {
-        const uploadedAt = item.created_at ? new Date(item.created_at).getTime() : 0;
-        if (uploadedAt > previousLibraryVisit && uploadedAt <= Date.now()) {
-          state.newVideoIds.add(String(item.id));
+        const uploadedAt = item.created_at ? Date.parse(item.created_at) : NaN;
+        const videoId = String(item.id);
+        if (
+          Number.isFinite(uploadedAt) &&
+          uploadedAt >= NEW_VIDEO_BADGE_BASELINE &&
+          uploadedAt <= now &&
+          !state.progressByVideo.has(videoId)
+        ) {
+          state.newVideoIds.add(videoId);
         }
       });
     }
