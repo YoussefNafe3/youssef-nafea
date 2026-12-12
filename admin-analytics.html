@@ -790,7 +790,9 @@ const state = {
   students: [],
   selectedVideoId: null,
   selectedVideo: null,
-  loading: true
+  loading: true,
+  // Ephemeral admin-side playback detection; does not alter saved analytics data.
+  livePlaybackUntil: new Map()
 };
 
 function toText(v, fallback = "-") {
@@ -942,23 +944,32 @@ function renderVideoCards() {
   }).join("");
 }
 
-function isWatchingNow(record) {
-  if (!record || !record.updated_at) return false;
+function parseAnalyticsUtcTimestamp(value) {
+  if (!value) return NaN;
 
   // Supabase may return timestamp-without-time-zone values without a Z suffix.
-  // video_sessions.updated_at is stored in UTC, so parse those values explicitly as UTC
-  // instead of letting browsers interpret them as the viewer's local time.
-  const raw = String(record.updated_at).trim();
+  const raw = String(value).trim();
   const hasTimezone = /(?:Z|[+-]\\d{2}:?\\d{2})$/i.test(raw);
   const normalized = hasTimezone ? raw : raw.replace(" ", "T") + "Z";
-  const stamp = Date.parse(normalized);
-  const age = Date.now() - stamp;
-
-  // Heartbeat runs every 8 seconds; allow a little network / background-tab delay.
-  return Number.isFinite(stamp) && age >= -5000 && age <= 25000;
+  return Date.parse(normalized);
 }
+
+function livePlaybackKey(record) {
+  return record && record.student_id != null && record.video_id != null
+    ? String(record.student_id) + "|" + String(record.video_id)
+    : "";
+}
+
+function isWatchingNow(record) {
+  if (!record) return false;
+  const key = livePlaybackKey(record);
+  return !!key && (state.livePlaybackUntil.get(key) || 0) > Date.now();
+}
+
 function liveWatchBadge(record) {
-  return isWatchingNow(record) ? '<span class="live-watch-badge" title="الطالب يشغّل هذا الفيديو الآن"><span class="live-watch-dot" aria-hidden="true"></span>يشاهد الآن</span>' : '';
+  return isWatchingNow(record)
+    ? '<span class="live-watch-badge" title="الفيديو قيد التشغيل حاليًا"><span class="live-watch-dot" aria-hidden="true"></span>يشاهد الآن</span>'
+    : '';
 }
 
 function renderSelectedVideo() {
@@ -1077,9 +1088,62 @@ async function loadSessions() {
 
     if (error) throw error;
 
+    const incoming = data || [];
+    const observedAt = Date.now();
+    const previousByKey = new Map();
+
+    // Compare the latest database snapshot with the prior successful poll.
+    // A recent row update alone is NOT proof of playback: opening or pausing a
+    // video also saves a row. We mark it live only when last_time actually moves
+    // by a plausible amount between successive heartbeats.
+    state.sessions.forEach(previous => {
+      const key = livePlaybackKey(previous);
+      if (!key) return;
+      const stamp = parseAnalyticsUtcTimestamp(previous.updated_at);
+      const saved = previousByKey.get(key);
+      if (!saved || stamp > saved.stamp) previousByKey.set(key, { row: previous, stamp });
+    });
+
+    incoming.forEach(current => {
+      const key = livePlaybackKey(current);
+      if (!key) return;
+
+      const previous = previousByKey.get(key);
+      if (!previous) return; // First snapshot: wait for a real movement sample.
+
+      const currentStamp = parseAnalyticsUtcTimestamp(current.updated_at);
+      if (!Number.isFinite(currentStamp) || !Number.isFinite(previous.stamp) || currentStamp <= previous.stamp + 0.25) {
+        return;
+      }
+
+      const previousPosition = Number(previous.row.last_time);
+      const currentPosition = Number(current.last_time);
+      const elapsedSeconds = Math.max(0, (currentStamp - previous.stamp) / 1000);
+      const positionDelta = Math.abs(currentPosition - previousPosition);
+      const plausibleMovementLimit = Math.max(5, elapsedSeconds * 2.75 + 2);
+
+      if (
+        Number.isFinite(previousPosition) &&
+        Number.isFinite(currentPosition) &&
+        positionDelta >= 1 &&
+        positionDelta <= plausibleMovementLimit
+      ) {
+        // Heartbeats are every 8 seconds. Keep the badge through normal polling
+        // jitter, but let it expire quickly when playback stops or the tab closes.
+        state.livePlaybackUntil.set(key, observedAt + 11000);
+      } else {
+        // An update with a stationary (paused) position clears the live badge now.
+        state.livePlaybackUntil.delete(key);
+      }
+    });
+
+    for (const [key, expiresAt] of state.livePlaybackUntil) {
+      if (expiresAt <= observedAt) state.livePlaybackUntil.delete(key);
+    }
+
     // Keep all sessions loaded. The selector filters video cards; globally filtering
     // sessions can incorrectly zero video stats when a session's class_group is missing.
-    state.sessions = data || [];
+    state.sessions = incoming;
 
   } catch (err) {
     console.error("[Analytics] Failed to load video sessions:", err);
