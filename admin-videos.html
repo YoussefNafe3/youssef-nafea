@@ -1287,6 +1287,10 @@
         }
         .video-order-btn:hover:not(:disabled){color:#fff;background:#2563eb;border-color:#60a5fa}
         .video-order-btn:disabled{opacity:.28;cursor:not-allowed}
+        .video-delete-btn{min-height:34px;padding:0 10px;border-radius:10px;color:#fecaca;background:rgba(239,68,68,.12);border:1px solid rgba(248,113,113,.28);font-size:11px;font-weight:900;cursor:pointer;transition:.2s;white-space:nowrap}
+        .video-delete-btn:hover:not(:disabled){background:rgba(239,68,68,.22);border-color:rgba(248,113,113,.55)}
+        .video-delete-btn:disabled{opacity:.5;cursor:wait}
+        @media(max-width:600px){.video-order-actions{flex-wrap:wrap;justify-content:center}.video-delete-btn{padding:0 7px;font-size:10px}}
         .video-order-empty{padding:20px;text-align:center;color:var(--muted);font-size:13px}
         @media(max-width:760px){
             body{padding:14px 9px}
@@ -3538,6 +3542,7 @@ function videoOrderRowMarkup(video, index, listLength, groupNames) {
             <div class="video-order-actions">
                 <button type="button" class="video-order-btn" data-video-id="${escapeOrderText(video.id)}" data-direction="-1" aria-label="نقل الفيديو لأعلى" title="نقل لأعلى" ${index === 0 ? "disabled" : ""}>↑</button>
                 <button type="button" class="video-order-btn" data-video-id="${escapeOrderText(video.id)}" data-direction="1" aria-label="نقل الفيديو لأسفل" title="نقل لأسفل" ${index === listLength - 1 ? "disabled" : ""}>↓</button>
+                <button type="button" class="video-delete-btn" data-delete-video-id="${escapeOrderText(video.id)}" data-video-title="${escapeOrderText(video.title || "بدون عنوان")}" title="حذف الفيديو نهائيًا" aria-label="حذف الفيديو ${escapeOrderText(video.title || "بدون عنوان")}">حذف</button>
             </div>
         </div>
     `;
@@ -3726,7 +3731,66 @@ orderList.addEventListener("submit", async event => {
     }
 });
 
+async function deleteVideo(videoId, title, button) {
+    const confirmed = window.confirm(
+        'هل أنت متأكد من حذف الفيديو التالي نهائيًا؟\\n\\n' + title +
+        '\\n\\nسيختفي من حسابات الطلاب. لا يمكن التراجع عن هذه العملية.'
+    );
+    if (!confirmed) return;
+
+    button.disabled = true;
+    button.textContent = "جاري الحذف...";
+    setOrderStatus("جاري حذف الفيديو...");
+
+    try {
+        // The server-side RPC verifies the admin role and removes the database row.
+        const { data, error } = await client.rpc("admin_delete_video", {
+            p_video_id: videoId
+        });
+        if (error) throw error;
+        if (!data || data.success !== true) {
+            throw new Error(data?.reason === "video_not_found" ? "الفيديو غير موجود أو تم حذفه بالفعل." : "تعذر حذف سجل الفيديو.");
+        }
+
+        // Uploaded files are removed only when the saved URL points to this project's
+        // public videos bucket. YouTube and external URLs are never passed to Storage.
+        let storageWarning = "";
+        const savedUrl = typeof data.url === "string" ? data.url : "";
+        if (savedUrl) {
+            try {
+                const parsed = new URL(savedUrl);
+                const marker = "/storage/v1/object/public/videos/";
+                const markerIndex = parsed.pathname.indexOf(marker);
+                if (markerIndex >= 0) {
+                    const encodedPath = parsed.pathname.slice(markerIndex + marker.length);
+                    const objectPath = encodedPath.split("/").map(part => decodeURIComponent(part)).join("/");
+                    if (objectPath && !objectPath.includes("..")) {
+                        const { error: storageError } = await client.storage.from("videos").remove([objectPath]);
+                        if (storageError) throw storageError;
+                    }
+                }
+            } catch (storageError) {
+                console.warn("[Delete video] Storage cleanup failed:", storageError);
+                storageWarning = " تم حذف الفيديو من القائمة، لكن تعذر حذف ملفه من التخزين تلقائيًا؛ راجع ملفات Storage.";
+            }
+        }
+
+        await loadVideoOrder();
+        setOrderStatus("تم حذف الفيديو بنجاح." + storageWarning, storageWarning ? "" : "success");
+    } catch (error) {
+        console.error("[Delete video]", error);
+        setOrderStatus(error?.message || "تعذر حذف الفيديو. حاول مرة أخرى.", "error");
+        button.disabled = false;
+        button.textContent = "حذف";
+    }
+}
+
 orderList.addEventListener("click", event => {
+    const deleteButton = event.target.closest("button[data-delete-video-id]");
+    if (deleteButton && !deleteButton.disabled) {
+        deleteVideo(deleteButton.dataset.deleteVideoId, deleteButton.dataset.videoTitle || "الفيديو", deleteButton);
+        return;
+    }
     const button = event.target.closest("button[data-video-id]");
     if (!button || button.disabled) return;
     moveVideoOrder(button.dataset.videoId, button.dataset.direction, button);
