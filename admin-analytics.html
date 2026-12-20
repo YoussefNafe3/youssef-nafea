@@ -419,6 +419,12 @@ td{
 
 
 /* Live playback indicator */
+.video-live-indicator{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:24px;height:24px;padding:0 7px;border:1px solid rgba(52,211,153,.3);border-radius:999px;background:rgba(16,185,129,.09);color:#6ee7b7;font-size:10px;font-weight:800}
+.video-live-indicator .live-watch-dot{width:8px;height:8px;flex-basis:8px}
+.video-live-indicator[hidden]{display:none!important}
+.analytics-live-kpi{border-color:rgba(52,211,153,.38);background:linear-gradient(145deg,rgba(16,185,129,.13),rgba(255,255,255,.018))}
+.analytics-live-kpi .analytics-kpi-value{color:#6ee7b7}
+
 .live-watch-badge{display:inline-flex;align-items:center;gap:7px;margin-inline-start:9px;padding:4px 10px;border:1px solid rgba(52,211,153,.38);border-radius:999px;background:linear-gradient(135deg,rgba(16,185,129,.16),rgba(5,150,105,.08));color:#6ee7b7;font-size:10px;font-weight:900;white-space:nowrap;vertical-align:middle;box-shadow:0 0 0 1px rgba(52,211,153,.06),0 0 13px rgba(16,185,129,.10)}
 .live-watch-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#34d399;box-shadow:0 0 0 0 rgba(52,211,153,.55);animation:liveWatchPulse 1.45s ease-out infinite}
 @keyframes liveWatchPulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.52)}75%{box-shadow:0 0 0 7px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
@@ -704,6 +710,7 @@ button:focus-visible,.video-card:focus-visible{outline:3px solid rgba(244,215,12
     <section class="analytics-insights" aria-label="ملخص وتحليلات الأداء">
       <div class="analytics-toolbar"><strong>نظرة عامة على الأداء</strong><div class="analytics-toolbar-controls"><label class="mini-muted" for="analyticsPeriod">الفترة</label><select id="analyticsPeriod" class="analytics-control" aria-label="الفترة الزمنية للتحليلات" onchange="renderAdvancedAnalytics()"><option value="7">آخر 7 أيام</option><option value="30" selected>آخر 30 يومًا</option><option value="all">كل الوقت</option></select></div></div>
       <div class="analytics-kpis" id="analyticsKpis" aria-live="polite"></div>
+      <div class="analytics-live-status" id="analyticsLiveStatus" role="status" aria-live="polite" style="display:none"></div>
       <div class="analytics-panels">
         <section class="analytics-panel"><h3>الفيديوهات الأكثر مشاهدة</h3><p class="panel-caption">حسب عدد الطلبة الذين شاهدوا كل فيديو خلال الفترة المحددة</p><div class="analytics-bars" id="topVideosChart"></div></section>
         <section class="analytics-panel"><h3>متوسط إكمال الفيديوهات</h3><p class="panel-caption">متوسط نسبة المشاهدة لكل فيديو خلال الفترة المحددة</p><div class="analytics-bars" id="completionChart"></div></section>
@@ -931,7 +938,7 @@ function renderVideoCards() {
       <div class="video-card ${isActive ? 'active' : ''}" onclick="selectVideo('${String(v.id)}')">
         <div class="top">
           <div class="title">${toText(v.title)}</div>
-          <div class="pill">${agg.avgPercent.toFixed(0)}%</div>
+          <div style="display:flex;align-items:center;gap:7px;flex-shrink:0"><span class="pill">${agg.avgPercent.toFixed(0)}%</span>${liveViewersForVideo(v.id).length ? '<span class="video-live-indicator" title="يوجد طالب يشاهد هذا الفيديو الآن" aria-label="يشاهد الآن"><span class="live-watch-dot" aria-hidden="true"></span>مباشر</span>' : ''}</div>
         </div>
         <div class="meta">
           <span class="pill">👤 ${agg.watchedStudents} طالب</span>
@@ -964,6 +971,30 @@ function isWatchingNow(record) {
   if (!record) return false;
   const key = livePlaybackKey(record);
   return !!key && (state.livePlaybackUntil.get(key) || 0) > Date.now();
+}
+
+function liveViewersForVideo(videoId) {
+  const viewers = new Set();
+  for (const [key, expiresAt] of state.livePlaybackUntil) {
+    if (expiresAt <= Date.now()) continue;
+    const separator = key.indexOf("|");
+    if (separator < 0 || key.slice(separator + 1) !== String(videoId)) continue;
+    const studentId = key.slice(0, separator);
+    if (isActiveStudentId(studentId)) viewers.add(studentId);
+  }
+  return [...viewers];
+}
+
+function totalLiveViewers() {
+  const viewers = new Set();
+  for (const [key, expiresAt] of state.livePlaybackUntil) {
+    if (expiresAt <= Date.now()) continue;
+    const separator = key.indexOf("|");
+    if (separator < 0) continue;
+    const studentId = key.slice(0, separator);
+    if (isActiveStudentId(studentId)) viewers.add(studentId);
+  }
+  return viewers.size;
 }
 
 function liveWatchBadge(record) {
@@ -1273,8 +1304,8 @@ function renderAdvancedAnalytics(){
  const pairs=Object.values(latestByPair).map(x=>x.row);const watchedStudents=new Set(pairs.map(s=>String(s.student_id))).size;const avg=pairs.length?pairs.reduce((sum,s)=>sum+sessionPercent(s),0)/pairs.length:0;const totalWatch=pairs.reduce((sum,s)=>sum+Math.max(0,safeNumber(s.watched_seconds)),0);
  const days=getAnalyticsPeriodDays();let prevAvg=null,studentDelta=null;
  if(days){const start=Date.now()-days*2*86400000,end=Date.now()-days*86400000;const prev=state.sessions.filter(s=>isActiveStudentId(s.student_id)&&(()=>{const t=new Date(s.updated_at||s.last_opened_at||s.created_at||0).getTime();return t>=start&&t<end;})());const map={};prev.forEach(s=>{const k=String(s.student_id)+"|"+String(s.video_id),t=new Date(s.updated_at||s.last_opened_at||s.created_at||0).getTime();if(!map[k]||t>map[k].t)map[k]={row:s,t};});const rows=Object.values(map).map(x=>x.row);prevAvg=rows.length?rows.reduce((sum,s)=>sum+sessionPercent(s),0)/rows.length:null;studentDelta=watchedStudents-new Set(rows.map(s=>String(s.student_id))).size;}
- const delta=prevAvg===null?null:avg-prevAvg;const kpis=[{label:"الطلبة الذين شاهدوا",value:watchedStudents,icon:"◉",note:studentDelta===null?"عدد الطلبة خلال الفترة":"مقارنة بالفترة السابقة: "+(studentDelta>=0?"+":"")+studentDelta,color:"rgba(130,112,237,.17)"},{label:"متوسط الإكمال",value:avg.toFixed(1)+"%",icon:"◌",note:delta===null?"متوسط الفترة الحالية":"مقارنة بالفترة السابقة: "+(delta>=0?"+":"")+delta.toFixed(1)+" نقطة",delta:delta,color:"rgba(244,215,126,.14)"},{label:"وقت المشاهدة",value:formatTime(totalWatch),icon:"◷",note:"مجموع أحدث سجل لكل طالب وفيديو",color:"rgba(34,197,94,.13)"},{label:"سجلات المشاهدة",value:pairs.length,icon:"▤",note:"سجلات الطلبة النشطين فقط",color:"rgba(96,165,250,.14)"}];
- const host=document.getElementById("analyticsKpis");if(host)host.innerHTML=kpis.map(k=>'<div class="analytics-kpi" style="--kpi-glow:'+k.color+'"><div class="analytics-kpi-label"><span aria-hidden="true">'+k.icon+'</span>'+k.label+'</div><div class="analytics-kpi-value">'+k.value+'</div><div class="analytics-kpi-delta '+(k.delta===undefined||k.delta===null?"":k.delta>=0?"up":"down")+'">'+k.note+'</div></div>').join("");
+ const delta=prevAvg===null?null:avg-prevAvg;const liveCount=totalLiveViewers();const kpis=[{label:"الطلبة الذين شاهدوا",value:watchedStudents,icon:"◉",note:studentDelta===null?"عدد الطلبة خلال الفترة":"مقارنة بالفترة السابقة: "+(studentDelta>=0?"+":"")+studentDelta,color:"rgba(130,112,237,.17)"},{label:"متوسط الإكمال",value:avg.toFixed(1)+"%",icon:"◌",note:delta===null?"متوسط الفترة الحالية":"مقارنة بالفترة السابقة: "+(delta>=0?"+":"")+delta.toFixed(1)+" نقطة",delta:delta,color:"rgba(244,215,126,.14)"},{label:"وقت المشاهدة",value:formatTime(totalWatch),icon:"◷",note:"مجموع أحدث سجل لكل طالب وفيديو",color:"rgba(34,197,94,.13)"},{label:"سجلات المشاهدة",value:pairs.length,icon:"▤",note:"سجلات الطلبة النشطين فقط",color:"rgba(96,165,250,.14)"},{label:"يشاهدون الآن",value:liveCount,icon:"●",note:"عدد الطلاب المتصلين بمشاهدة فيديو حاليًا",color:"rgba(16,185,129,.20)",live:true}];
+ const host=document.getElementById("analyticsKpis");if(host)host.innerHTML=kpis.map(k=>'<div class="analytics-kpi '+(k.live?"analytics-live-kpi":"")+'" style="--kpi-glow:'+k.color+'"><div class="analytics-kpi-label"><span aria-hidden="true">'+k.icon+'</span>'+k.label+'</div><div class="analytics-kpi-value">'+k.value+'</div><div class="analytics-kpi-delta '+(k.delta===undefined||k.delta===null?"":k.delta>=0?"up":"down")+'">'+k.note+'</div></div>').join("");
  const byVideo={};pairs.forEach(s=>{const id=String(s.video_id);if(!byVideo[id])byVideo[id]={count:0,sum:0,n:0};byVideo[id].count++;byVideo[id].sum+=sessionPercent(s);byVideo[id].n++;});
  const videos=Object.keys(byVideo).map(id=>({id,label:state.videos.find(v=>String(v.id)===id)?.title||"فيديو",value:byVideo[id].count,avg:byVideo[id].sum/byVideo[id].n})).sort((a,b)=>b.value-a.value);
  renderBarChart("topVideosChart",videos.slice(0,6),v=>String(v));renderBarChart("completionChart",videos.slice().sort((a,b)=>b.avg-a.avg).slice(0,6).map(v=>({label:v.label,value:v.avg})),v=>Math.round(v)+"%");
