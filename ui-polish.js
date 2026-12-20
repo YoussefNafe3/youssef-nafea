@@ -53,7 +53,7 @@
   var studentPages=['dashboard.html','courses.html','videos.html','practice.html','online-exams.html','results.html','files.html','booking.html','physics-surprise.html'];
   if(studentPages.indexOf(page)===-1)return;
   var script=document.createElement('script');
-  script.src='./winter-snow.js?v=1';script.defer=true;script.dataset.ynWinterSnow='1';
+  script.src='./winter-snow.js?v=2';script.defer=true;script.dataset.ynWinterSnow='1';
   script.onerror=function(){console.warn('[Winter] snowfall effect could not be loaded');};
   document.head.appendChild(script);
  }
