@@ -19,7 +19,7 @@
   root.id = 'yn-stars-fireflies';
   root.setAttribute('aria-hidden', 'true');
   root.style.cssText = [
-    'position:fixed', 'inset:0', 'z-index:1', 'pointer-events:none',
+    'position:fixed', 'inset:0', 'z-index:2', 'pointer-events:none',
     'overflow:hidden', 'background:transparent!important',
     'contain:layout style paint', 'isolation:isolate',
     '--yn-ambient-brightness:.78'
