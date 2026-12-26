@@ -131,6 +131,8 @@ async function load(){
   window.__ynAnnouncementClient=db;
   var sessionResult=await db.auth.getSession(),session=sessionResult.data?.session;
   if(!session){document.getElementById('yn-ann-root')?.remove();document.getElementById('yn-ann-center')?.remove();document.getElementById('yn-ann-modal')?.remove();return;}
+  // Create announcement UI only after a valid signed-in session is confirmed.
+  createShell();
   var {data,error}=await rpc('student_list_announcements',{p_page:PAGE});
   if(error)throw error;
   items=Array.isArray(data)?data:[];
@@ -161,6 +163,13 @@ document.addEventListener('click',async function(e){
  if(ack){ack.disabled=true;var r=await rpc('student_acknowledge_announcement',{p_announcement_id:ack.dataset.annAck});if(r.error||!r.data?.success){ack.disabled=false;return}var a=items.find(x=>x.id===ack.dataset.annAck);if(a)a.acknowledged_at=new Date().toISOString();ack.remove();openCenter();return}
  if(dismiss){dismiss.disabled=true;var d=await rpc('student_dismiss_announcement',{p_announcement_id:dismiss.dataset.annDismiss});if(d.error||!d.data?.success){dismiss.disabled=false;return}var item=items.find(x=>x.id===dismiss.dataset.annDismiss);if(item){item.dismissed_at=new Date().toISOString();item.can_show_in_ticker=false;}items=items.filter(x=>x.id!==dismiss.dataset.annDismiss||x.show_in_center);openCenter();updateQueue();}
 });
-function start(){injectStyle();createShell();load();document.addEventListener('visibilitychange',function(){if(document.hidden){clearTimeout(timer)}else{load();showCurrent()}});setInterval(load,60000)}
+function start(){
+ var studentPages=['dashboard.html','courses.html','videos.html','practice.html','online-exams.html','results.html','files.html','booking.html','physics-surprise.html'];
+ if(studentPages.indexOf(PAGE)===-1)return;
+ injectStyle();
+ load();
+ document.addEventListener('visibilitychange',function(){if(document.hidden){clearTimeout(timer)}else{load();showCurrent()}});
+ setInterval(load,60000);
+}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
